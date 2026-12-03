@@ -25,6 +25,7 @@ OKABE_ITO_PALETTE <- c(
 )
 
 ALLOWED_TYPES <- c(
+  "field",
   "line", "point", "bar", "hexbin", "treemap", "gauge",
   "donut", "area", "groupedBar", "histogram", "heatmap",
   "candlestick", "waterfall", "sankey", "boxplot", "violin",
@@ -34,10 +35,12 @@ ALLOWED_TYPES <- c(
   "waffle", "beeswarm", "bump",
   "radar", "funnel", "parallel",
   "survfit", "histogram_fit",
-  "calendarHeatmap", "quantile_dots", "fan"
+  "calendarHeatmap", "quantile_dots", "fan",
+  "raster", "image", "pointcloud"
 )
 
 COMPATIBILITY_GROUPS <- list(
+  field = "standalone-field",
   line = "axes-continuous",
   point = "axes-continuous",
   area = "axes-continuous",
@@ -73,10 +76,14 @@ COMPATIBILITY_GROUPS <- list(
   histogram_fit = "axes-binned",
   calendarHeatmap = "standalone-calendar",
   quantile_dots = "axes-categorical",
-  fan = "axes-continuous"
+  fan = "axes-continuous",
+  raster = "axes-continuous",
+  image = "axes-continuous",
+  pointcloud = "standalone-pointcloud"
 )
 
 GROUP_MATRIX <- list(
+  "standalone-field" = character(0),
   "axes-continuous" = c("axes-continuous", "axes-categorical", "axes-binned"),
   "axes-categorical" = c("axes-continuous", "axes-categorical"),
   "axes-binned" = c("axes-continuous", "axes-binned"),
@@ -90,10 +97,12 @@ GROUP_MATRIX <- list(
   "standalone-radar" = c("standalone-radar"),
   "standalone-funnel" = c("standalone-funnel"),
   "standalone-parallel" = c("standalone-parallel"),
-  "standalone-calendar" = c("standalone-calendar")
+  "standalone-calendar" = c("standalone-calendar"),
+  "standalone-pointcloud" = character(0)
 )
 
 VALID_COMBINATIONS <- list(
+  field = c("identity"),
   line = c("identity", "lm", "loess", "polynomial", "smooth", "lttb"),
   point = c("identity", "mean", "summary", "residuals"),
   area = c("identity", "ci"),
@@ -126,7 +135,10 @@ VALID_COMBINATIONS <- list(
   histogram_fit = c("identity"),
   calendarHeatmap = c("identity"),
   quantile_dots = c("identity", "quantile_dots"),
-  fan = c("identity")
+  fan = c("identity"),
+  raster = c("identity"),
+  image = c("identity"),
+  pointcloud = c("identity")
 )
 
 composite_registry <- function() {

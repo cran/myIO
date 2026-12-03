@@ -1,3 +1,175 @@
+# myIO 1.5.0
+
+## New features
+
+* New `field` chart type plays back player tracking data on a pitch. Map
+  `x_var`, `y_var`, `time` (numeric seconds) and `entity`, and optionally
+  `team`, `label` and `kind`; `options$pitchLength` and `options$pitchWidth`
+  default to 105 and 68 meters, and `options$events` marks events on the
+  timeline. `options$overlays = list(shape = TRUE, separation = TRUE)` adds the
+  team width-by-depth box and the selected player's nearest-opponent line with
+  a metrics panel; both are off by default (#169).
+
+* The `pointcloud` viewer (`mydar_cloud_view()`) has the myDAR app's slider
+  along the walk when the walk has a track. In 3D it turns the view about
+  that point of the walk and cuts away what lies nearer than half the view's
+  height in front of it, so a wall does not hide the room behind; Whole walk
+  returns to the full scan. In 2D it centers the plan on the point and marks
+  it. `mydar_cloud_view(slider = FALSE)`, or `options$slider = FALSE` on a
+  `pointcloud` layer, hides it.
+
+* New `raster` chart type draws a regular grid of numeric cells (an elevation
+  model, a density surface) as one image on continuous axes, so point and line
+  layers can sit on top. Map `x_var`, `y_var` (cell centers) and `value`, and
+  optionally `shade` (0-1) to darken cells by a hillshade. Hovering shows the
+  cell's value. `options$palette` picks `"viridis"`, `"cividis"` or `"greys"`.
+
+* New `image` chart type stretches a picture (`options$src`, a data or web
+  URL) over the x/y extent of its rows, under every other layer: an
+  orthophoto under a plan view, for example.
+
+* New `pointcloud` chart type: one map-first WebGL view, as the myDAR app's
+  Results screen. One canvas switches between a top-down 2D plan (with a
+  scale bar) and a 3D orbit view. Layer chips (LiDAR, Camera, Classes,
+  Ortho) toggle independently, and points can be colored by photo color,
+  height or sigma. In 2D the orthophoto lies under the points; in 3D it is
+  draped on the DEM (`options$terrain`). A Points / Mesh switch shows a
+  colored mesh (`options$mesh`). The track's uncertainty band
+  (`options$trackBand`) runs light to dark orange, and the view also takes a
+  profile line (`options$profile`) and a caption card. A 2D Select tool
+  sends the keys of the points in its rectangle (`options$selectable`) to
+  charts linked with `linkCharts()`. Map `x_var`, `y_var`, `z_var` and optionally `red`, `green`,
+  `blue`, `class` and `sigma`; the points travel packed as binary, not one
+  JSON row each.
+
+* New `setEqualAspect()` makes one unit as long on x as on y, for maps and
+  plans.
+
+* Point layers take `options$pointRadius`; line layers take
+  `options$curveType = "linear"` (straight segments in row order, for paths
+  whose x goes back and forth, with no "x is not sorted" warning) and
+  `options$showPoints = FALSE` (no vertex dots).
+
+* New readers and charts for myDAR walks. `read_mydar_walk()` reads a walk's
+  point cloud, DEM, orthophoto, GeoPackage and trajectory into data frames
+  (with the Suggested packages rlas, terra and sf), thinning large clouds to
+  `max_points`; `local = TRUE` moves every table to walk-local x, y and z.
+  `mydar_cloud_view()` draws the cloud in 3D with the walk's Shape and Map
+  accuracy as a caption, as one 2D / 3D map with the draped orthophoto, the
+  phone's mesh (`read_mydar_mesh()` reads `walk.mesh.usdz` and converts it
+  into the project CRS), the track's uncertainty band and the profile line;
+  `mydar_plan_view()` draws the plan over the orthophoto as SVG; `mydar_orthophoto_view()`,
+  `mydar_terrain_view()`, `mydar_profile_view()`, `mydar_trajectory_view()`,
+  `mydar_sigma_view()`, `mydar_accuracy_view()` and `mydar_gps_view()` cover
+  the rest, and `mydar_dashboard()` lays them out map first (one viewer,
+  whose 2D Select tool drives the profile), then profile, then quality. `mydar_iphone_walk` and `mydar_iphone_cloud()` are a real
+  iPhone walk (500,000 of its points for the 3D view), shown in local
+  coordinates only; the demo app has a myDAR walk page built from them.
+
+* New `updateMyIOOptions()` merges new options into rendered layers from the
+  Shiny server, matched by label, without re-running `renderMyIO()`. A field
+  chart keeps its playback time, play state, speed, selected player, hidden
+  teams, labels, trail length and metric window across the update; changing
+  pitch size or `maxGap` starts it over. Other chart types redraw from the new
+  options. The demo's Sports page uses it for the Tactical overlays controls,
+  which used to reset the field chart on every toggle (#193).
+
+* Continuous x axes keep their tick labels level at every width and show
+  about one tick per 70 px of plot width (2 to 10), instead of rotating the
+  labels on charts narrower than 550 px. Named tick labels still rotate.
+
+* An inline legend no longer draws across the x-axis title: an item that does
+  not fit beside the title wraps, and when the legend wraps to a second row
+  the title moves up to clear it. Image and text layers are left out of the
+  layer legend.
+
+## Bug fixes
+
+* `read_mydar_points()` and `read_mydar_walk()` return points sorted by x, y
+  and z, so the rows, the `max_points` thinning and `point_id` no longer depend
+  on the order the writer stored them in (rlas 1.10 writes COPC files in octree
+  order). `point_id` is now the row in that sorted cloud, and the bundled
+  `mydar_iphone_walk` points are in the same order (#219).
+
+* In the `pointcloud` 2D plan, the phone's path and the slider's focus ring
+  take the scale bar's ink, whichever of dark or light contrasts with
+  `--chart-bg`, so they stay visible on a dark background (#215).
+
+* Hover no longer throws `HTMLWidgets is not defined` outside R htmlwidgets
+  hosts (pymyIO's anywidget and standalone pages). The Shiny rollover and
+  slider checks now test for the global first, so donut and treemap tooltips
+  show again in pymyIO (pymyIO #41).
+
+* Funnel value labels placed outside a stage now start after the stage name,
+  so on narrow charts they no longer overlap "Qualified", "Proposals" and
+  similar names that run past their narrowing stage. A label that then does
+  not fit is hidden, and the tooltip still carries the value (#191).
+
+* Hovering lollipop, dumbbell, range bar, candlestick, heatmap, waffle,
+  beeswarm, quantile dots, bump, radar, funnel, parallel, waterfall, and sankey
+  charts now shows a tooltip and sends the Shiny `myIO-{id}-rollover` input.
+  Their renderers already defined the tooltip, but the hover handler was bound
+  only for bar, point, hexbin, histogram, and calendar heatmap. It now binds
+  every layer whose renderer declares element hover. Marks that draw their own
+  stroke (sankey links, parallel lines, radar outlines) brighten on hover and
+  keep their stroke afterwards (#179).
+
+* Hovering a donut slice or treemap cell now sends the Shiny
+  `myIO-{id}-rollover` input with the hovered row, as every other chart type
+  already did. Before, both showed the tooltip but sent nothing (#187).
+
+* `addIoLayer("radar")` and `addIoLayer("parallel")` with a `group` mapping now
+  draw one polygon or line set per group instead of "No data to display".
+  `addIoLayer()` split `group` into one layer per value, and since both are
+  standalone types the engine refused to compose them. They now stay a single
+  layer with `group` in the mapping, which their renderers already handle.
+  A `dplyr::group_by()` data frame passed to these types is grouped the same
+  way, by its grouping variable (#146).
+
+* The regression and histogram-fit stats text (R², equation) and the
+  `"comparison"` significance brackets and p-value labels now follow the theme.
+  They read `--text-color` and `--font-family`, which no theme defines, so they
+  always drew `#333` in `sans-serif`: nearly invisible under
+  `setTheme(mode = "dark")` and the dark presets, and deaf to
+  `setTheme(textColor = , font = )`. They now read `--chart-text-color` and
+  `--chart-font`, the same tokens as the axis labels. In the default light theme
+  this moves them from `#333` to the axis-label gray and the chart font (#160).
+
+* Parallel-coordinates charts now show their dimension names. Each label sat
+  inside the axis group, where `d3.axisLeft()` sets `fill="none"`, so the names
+  were in the DOM but never painted. Labels now use `fill="currentColor"`, the
+  same ink as the tick labels (#159).
+
+* Boxplot whiskers and caps, error bars, candlestick wicks and waterfall
+  connectors are now visible under `setTheme(mode = "dark")` and the `midnight`,
+  `ocean`, `forest` and `neon` presets. Their strokes were hardcoded to black,
+  `#374151` or `#666`, which sits at 1.1-2.9:1 against those backgrounds, so a
+  dark-mode boxplot showed boxes and outliers but no spread. They now read a new
+  `--chart-mark-stroke` token, which those themes set to their text color.
+  Light mode and the light presets don't define it and render exactly as before,
+  and `setTheme(values = list("--chart-mark-stroke" = ...))` overrides it like
+  any other token (#149).
+
+* The `"server"` engine now works in Shiny (#123). A `setBigData()` chart
+  rendered with `renderMyIO()` under `engine = "server"` (what `"auto"`
+  resolves to in a Shiny session) never got data: the browser sent its query
+  under an input name no R handler was registered for, `renderMyIO()` never
+  registered the source with the session, and the browser sent SQL where R
+  only accepts a server-side template id. The browser now sends a template id
+  and column bindings, R composes the query against the source registered at
+  render time, and selections arrive as column/value filters bound as query
+  parameters, so no SQL text from the browser reaches the database. Inline
+  (data frame and Arrow) and `DBIConnection` sources are supported; a DBI
+  connection stays open when the session ends, because the app owns it. File
+  path and URL sources still need the `"wasm"` engine.
+
+## Other changes
+
+* Morton Analytics LLC is listed in `Authors@R` as copyright holder and
+  funder, in place of Ryan Morton as copyright holder.
+
+* The bundled engine is rebuilt against alasql 4.23.1.
+
 # myIO 1.4.0
 
 ## New features

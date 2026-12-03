@@ -19,6 +19,37 @@ License:   BSD-3-Clause
 Copyright: 2019 Mike Bostock
 URL:       https://github.com/d3/d3-sankey
 
+Name:      AlaSQL
+Version:   4.23.1
+License:   MIT
+Copyright: 2014-present Andrey Gershun and contributors
+URL:       https://github.com/AlaSQL/alasql
+Source:    https://www.npmjs.com/package/alasql
+Bundled:   inst/htmlwidgets/myIO/myIOapi.js
+
+Name:      regl
+Version:   2.1.1
+License:   MIT
+Copyright: 2016 Mikola Lysenko and contributors
+URL:       https://github.com/regl-project/regl
+Bundled:   inst/htmlwidgets/myIO/myIOapi.js
+
+Name:      regl-scatterplot
+Version:   1.16.0
+License:   MIT
+Copyright: 2018 Fritz Lekschas
+URL:       https://github.com/flekschas/regl-scatterplot
+Bundled:   inst/htmlwidgets/myIO/myIOapi.js
+
+Name:      Apache Arrow (JavaScript)
+Version:   21.2.0
+License:   Apache-2.0
+Copyright: 2016-present The Apache Software Foundation
+URL:       https://arrow.apache.org
+Bundled:   inst/htmlwidgets/myIO/myIOapi.js
+Notice:    This product includes software developed at The Apache Software
+           Foundation (http://www.apache.org/).
+
 Name:      jsPDF
 Version:   2.5.2
 License:   MIT

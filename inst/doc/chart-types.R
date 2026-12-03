@@ -129,6 +129,35 @@ library(myIO)
 #   defineCategoricalAxis(xAxis = TRUE, yAxis = TRUE) |>
 #   setAxisFormat(xLabel = "Quarter", yLabel = "Segment")
 
+## ----raster, eval = FALSE-----------------------------------------------------
+# grid <- expand.grid(x = seq(0, 5, by = 0.1), y = seq(0, 3, by = 0.1))
+# grid$height <- sin(grid$x) * cos(grid$y)
+# 
+# myIO() |>
+#   addIoLayer(
+#     type = "raster",
+#     label = "Height",
+#     data = grid,
+#     mapping = list(x_var = "x", y_var = "y", value = "height")
+#   )
+
+## ----image, eval = FALSE------------------------------------------------------
+# corners <- data.frame(x = c(0, 20), y = c(0, 15))
+# myIO() |>
+#   addIoLayer(type = "image", label = "Orthophoto", data = corners,
+#              mapping = list(x_var = "x", y_var = "y"),
+#              options = list(src = "https://example.org/ortho.png")) |>
+#   setEqualAspect()
+
+## ----pointcloud, eval = FALSE-------------------------------------------------
+# cloud <- mydar_iphone_cloud()
+# myIO(height = "560px") |>
+#   addIoLayer(type = "pointcloud", label = "Cloud", data = cloud,
+#              mapping = list(x_var = "x", y_var = "y", z_var = "z",
+#                             red = "r", green = "g", blue = "b", class = "class"),
+#              options = list(color = "rgb")) |>
+#   setMargin(top = 0, bottom = 0, left = 0, right = 0)
+
 ## ----calendar-heatmap, eval = FALSE-------------------------------------------
 # set.seed(42)
 # df <- data.frame(
@@ -300,4 +329,22 @@ library(myIO)
 #     data = mtcars,
 #     mapping = list(x_var = "wt", y_var = "mpg")
 #   )
+
+## ----eval=FALSE---------------------------------------------------------------
+# myIO(tracking) |>
+#   addIoLayer("field", label = "Match", mapping = list(
+#     x_var = "x", y_var = "y", time = "time", entity = "entity_id",
+#     team = "team", label = "label", kind = "kind"
+#   ), options = list(pitchLength = 105, pitchWidth = 68, maxGap = 0.5,
+#                     events = events))
+
+## ----eval=FALSE---------------------------------------------------------------
+# myIO(tracking) |>
+#   addIoLayer("field", label = "Match", mapping = list(
+#     x_var = "x", y_var = "y", time = "time", entity = "entity_id",
+#     team = "team", label = "label", kind = "kind"
+#   ), options = list(events = events,
+#                     overlays = list(shape = TRUE, separation = TRUE),
+#                     minPlayers = 2, excludeEntities = c("home-11", "away-25"),
+#                     metricWindow = c(5, 10)))
 

@@ -446,6 +446,9 @@ export class myIOchart {
   }
 
   routeLayers(layers) {
+    if (this.runtime.field && !layers.some(layer => layer.type === "field" && layer.label === this.runtime.field.label)) {
+      this.runtime.field.dispose();
+    }
     var that = this;
     this.derived.layerIndex = this.config.layers.map(function(d) { return d.label; });
     this.syncLegacyAliases();
@@ -569,6 +572,28 @@ export class myIOchart {
     // Mutating the shared layer objects updates whatever subset is currently
     // visible (derived.currentLayers references the same objects), so we do NOT
     // reset currentLayers here — that would re-show legend-toggled-off layers.
+    this.syncLegacyAliases();
+    this.renderCurrentLayers();
+  }
+
+  // Shiny proxy options update (updateMyIOOptions): merge new options into
+  // existing layers by label and re-render. Each renderer decides which option
+  // changes force a re-init; the field chart keeps playback and selection across
+  // overlay-only changes. Unknown labels are ignored; `updates` is
+  // [{ label, options }].
+  updateOptions(updates) {
+    if (!Array.isArray(updates) || !this.config || !Array.isArray(this.config.layers)) {
+      return;
+    }
+    const byLabel = Object.create(null);
+    this.config.layers.forEach(function(layer) { byLabel[layer.label] = layer; });
+    updates.forEach(function(update) {
+      if (update && Object.prototype.hasOwnProperty.call(byLabel, update.label) &&
+          update.options !== null && typeof update.options === "object" && !Array.isArray(update.options)) {
+        const layer = byLabel[update.label];
+        layer.options = Object.assign({}, layer.options, update.options);
+      }
+    });
     this.syncLegacyAliases();
     this.renderCurrentLayers();
   }

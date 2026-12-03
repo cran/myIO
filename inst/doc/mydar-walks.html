@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+
+
+<title>Plotting myDAR walks</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
+
+
+<style type="text/css">
+code {
+white-space: pre;
+}
+.sourceCode {
+overflow: visible;
+}
+</style>
+<style type="text/css" data-origin="pandoc">
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+<script>
+// apply pandoc div.sourceCode style to pre.sourceCode instead
+(function() {
+  var sheets = document.styleSheets;
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
+    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
+    var j = 0;
+    while (j < rules.length) {
+      var rule = rules[j];
+      // check if there is a div.sourceCode rule
+      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") {
+        j++;
+        continue;
+      }
+      var style = rule.style.cssText;
+      // check if color or background-color is set
+      if (rule.style.color === '' && rule.style.backgroundColor === '') {
+        j++;
+        continue;
+      }
+      // replace div.sourceCode by a pre.sourceCode rule
+      sheets[i].deleteRule(j);
+      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
+    }
+  }
+})();
+</script>
+
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+#TOC {
+clear: both;
+margin: 0 0 10px 10px;
+padding: 4px;
+width: 400px;
+border: 1px solid #CCCCCC;
+border-radius: 5px;
+background-color: #f6f6f6;
+font-size: 13px;
+line-height: 1.3;
+}
+#TOC .toctitle {
+font-weight: bold;
+font-size: 15px;
+margin-left: 5px;
+}
+#TOC ul {
+padding-left: 40px;
+margin-left: -1.5em;
+margin-top: 5px;
+margin-bottom: 5px;
+}
+#TOC ul ul {
+margin-left: -2em;
+}
+#TOC li {
+line-height: 16px;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+
+code > span.kw { color: #555; font-weight: bold; } 
+code > span.dt { color: #902000; } 
+code > span.dv { color: #40a070; } 
+code > span.bn { color: #d14; } 
+code > span.fl { color: #d14; } 
+code > span.ch { color: #d14; } 
+code > span.st { color: #d14; } 
+code > span.co { color: #888888; font-style: italic; } 
+code > span.ot { color: #007020; } 
+code > span.al { color: #ff0000; font-weight: bold; } 
+code > span.fu { color: #900; font-weight: bold; } 
+code > span.er { color: #a61717; background-color: #e3d2d2; } 
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+
+
+<h1 class="title toc-ignore">Plotting myDAR walks</h1>
+
+
+<div id="TOC">
+<ul>
+<li><a href="#reading-a-walk" id="toc-reading-a-walk">Reading a
+walk</a></li>
+<li><a href="#the-views" id="toc-the-views">The views</a>
+<ul>
+<li><a href="#the-map-2d-and-3d-in-one-view" id="toc-the-map-2d-and-3d-in-one-view">The map: 2D and 3D in one
+view</a></li>
+<li><a href="#terrain" id="toc-terrain">Terrain</a></li>
+<li><a href="#profile" id="toc-profile">Profile</a></li>
+<li><a href="#uncertainty-and-qa" id="toc-uncertainty-and-qa">Uncertainty and QA</a></li>
+</ul></li>
+<li><a href="#all-at-once" id="toc-all-at-once">All at once</a></li>
+</ul>
+</div>
+
+<p>myDAR maps a site from a phone walk. Each walk produces a point
+cloud, a DEM, a GeoPackage with the track, GPS fixes and accuracy
+figures, and the device trajectory. myIO reads those files into data
+frames and plots them.</p>
+<div id="reading-a-walk" class="section level2">
+<h2>Reading a walk</h2>
+<p><code>read_mydar_walk()</code> reads a walk output directory:</p>
+<table>
+<colgroup>
+<col width="33%" />
+<col width="33%" />
+<col width="33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>File</th>
+<th>Element</th>
+<th>Reader</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>walk.copc.laz</code></td>
+<td><code>points</code></td>
+<td><code>read_mydar_points()</code> (needs <strong>rlas</strong>)</td>
+</tr>
+<tr class="even">
+<td><code>terrain.tif</code></td>
+<td><code>terrain</code></td>
+<td><code>read_mydar_terrain()</code> (needs
+<strong>terra</strong>)</td>
+</tr>
+<tr class="odd">
+<td><code>orthophoto.tif</code></td>
+<td><code>orthophoto</code></td>
+<td><code>read_mydar_orthophoto()</code> (needs
+<strong>terra</strong>)</td>
+</tr>
+<tr class="even">
+<td><code>walk.gpkg</code></td>
+<td><code>track</code>, <code>track_points</code>,
+<code>gps_fixes</code>, <code>pins</code>, <code>features</code>,
+<code>accuracy</code></td>
+<td><code>read_mydar_gpkg()</code> (needs <strong>sf</strong>)</td>
+</tr>
+<tr class="odd">
+<td><code>trajectory.csv</code></td>
+<td><code>trajectory</code></td>
+<td><code>read_mydar_trajectory()</code></td>
+</tr>
+</tbody>
+</table>
+<p>myIO does not install rlas, terra or sf; the readers ask for them
+when they need them.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a>walk <span class="ot">&lt;-</span> <span class="fu">read_mydar_walk</span>(<span class="st">&quot;path/to/walk&quot;</span>, <span class="at">max_points =</span> <span class="dv">20000</span>)</span>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a>walk</span></code></pre></div>
+<p>The reader keeps <code>max_points</code> of the cloud (every k-th
+point in file order, which keeps the relative density across the walk;
+<code>Inf</code> keeps them all) and records the full count. The DEM is
+aggregated when it has more than <code>max_cells</code> cells. By
+default every table moves to walk-local coordinates by subtraction: x
+and y become meters from the walk’s south-west corner, z the height
+above the lowest ground cell (<code>walk$origin</code> holds the shift).
+The orthophoto comes back as a plain PNG with its extent in the same
+coordinates.</p>
+<p>The examples below use <code>mydar_iphone_walk</code>: a real outdoor
+walk recorded with the myDAR iPhone app and processed with the myDAR CLI
+(autodar commit <code>5f3aeb4</code>), shown in local coordinates only.
+Its x and y were moved to meters from the walk’s south-west corner and
+its heights to height above the lowest ground cell, by subtraction only;
+the subtracted origin and the project CRS are not included, and the
+orthophoto ships as pixels only. Classes, point sigma, GPS residuals and
+the accuracy figures are as measured. It keeps 6,000 points for the SVG
+charts; <code>mydar_iphone_cloud()</code> returns 500,000 of the walk’s
+points for the 3D view. Neither needs the optional packages.
+<code>data-raw/mydar_iphone_walk.R</code> in the myIO repository builds
+both from a walk folder.</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a>walk <span class="ot">&lt;-</span> mydar_iphone_walk</span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a>walk</span>
+<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a><span class="co">#&gt; &lt;mydar_walk&gt;</span></span>
+<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a><span class="co">#&gt;   points:       6,000 of 887,038</span></span>
+<span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a><span class="co">#&gt;   terrain:      9,783 cells</span></span>
+<span id="cb2-6"><a href="#cb2-6" tabindex="-1"></a><span class="co">#&gt;   track:        26 vertices</span></span>
+<span id="cb2-7"><a href="#cb2-7" tabindex="-1"></a><span class="co">#&gt;   gps_fixes:    49</span></span>
+<span id="cb2-8"><a href="#cb2-8" tabindex="-1"></a><span class="co">#&gt;   features:     none</span></span>
+<span id="cb2-9"><a href="#cb2-9" tabindex="-1"></a><span class="co">#&gt;   trajectory:   2,984 poses</span></span>
+<span id="cb2-10"><a href="#cb2-10" tabindex="-1"></a><span class="co">#&gt;   mesh:         11,219 triangles</span></span>
+<span id="cb2-11"><a href="#cb2-11" tabindex="-1"></a><span class="co">#&gt;   orthophoto:   352 x 453 px</span></span>
+<span id="cb2-12"><a href="#cb2-12" tabindex="-1"></a><span class="co">#&gt;   local coordinates (origin withheld)</span></span></code></pre></div>
+<p>A profile line across the middle of the track, used below:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a>ym <span class="ot">&lt;-</span> <span class="fu">mean</span>(<span class="fu">range</span>(walk<span class="sc">$</span>track<span class="sc">$</span>y))</span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a>line <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="at">from =</span> <span class="fu">c</span>(<span class="dv">0</span>, ym), <span class="at">to =</span> <span class="fu">c</span>(<span class="dv">22</span>, ym))</span></code></pre></div>
+</div>
+<div id="the-views" class="section level2">
+<h2>The views</h2>
+<div id="the-map-2d-and-3d-in-one-view" class="section level3">
+<h3>The map: 2D and 3D in one view</h3>
+<p><code>mydar_cloud_view()</code> is the walk’s map, the way the myDAR
+app’s Results screen shows it: one view with a 2D / 3D switch.</p>
+<ul>
+<li><strong>2D</strong> is the plan over the orthophoto, with a scale
+bar.</li>
+<li><strong>3D</strong> is the point cloud with the orthophoto draped on
+the DEM, so the imagery and the points line up in one scene. When the
+walk has a mesh, a Points / Mesh switch shows the phone’s scene mesh in
+its own colors.</li>
+<li>The <strong>layer chips</strong> switch on and off independently:
+LiDAR, Camera (when the walk has camera points), Classes and Ortho.
+Points can also be colored by photo color, height or sigma.</li>
+<li>The <strong>track</strong> runs through both modes with its
+uncertainty band, light to dark orange as the map-position uncertainty
+rises. The <strong>profile line</strong> and the <strong>accuracy
+card</strong> (Shape and Map, never merged) are on the map too.</li>
+</ul>
+<p>Drag to orbit (2D: pan), shift-drag to pan, scroll or pinch to
+zoom.</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a><span class="fu">mydar_cloud_view</span>(walk, <span class="at">points =</span> <span class="fu">mydar_iphone_cloud</span>(), <span class="at">profile =</span> line)</span></code></pre></div>
+<p>The SVG views <code>mydar_plan_view()</code> and
+<code>mydar_orthophoto_view()</code> draw the plan to scale
+(<code>setEqualAspect()</code>) where a WebGL view is not wanted.</p>
+</div>
+<div id="terrain" class="section level3">
+<h3>Terrain</h3>
+<p>The DEM uses the <code>raster</code> chart type: a grid of cells
+drawn as one image, colored by height and shaded by a hillshade. Hover a
+cell for its height.</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a><span class="fu">mydar_terrain_view</span>(walk, <span class="at">azimuth =</span> <span class="dv">315</span>, <span class="at">altitude =</span> <span class="dv">45</span>)</span></code></pre></div>
+<p>The raster type works for any regular grid: map <code>x_var</code>,
+<code>y_var</code> (cell centers) and <code>value</code>, and optionally
+<code>shade</code> (0-1).</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a>grid <span class="ot">&lt;-</span> <span class="fu">expand.grid</span>(<span class="at">x =</span> <span class="fu">seq</span>(<span class="dv">0</span>, <span class="dv">5</span>, <span class="at">by =</span> <span class="fl">0.1</span>), <span class="at">y =</span> <span class="fu">seq</span>(<span class="dv">0</span>, <span class="dv">3</span>, <span class="at">by =</span> <span class="fl">0.1</span>))</span>
+<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a>grid<span class="sc">$</span>value <span class="ot">&lt;-</span> <span class="fu">sin</span>(grid<span class="sc">$</span>x) <span class="sc">*</span> <span class="fu">cos</span>(grid<span class="sc">$</span>y)</span>
+<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a><span class="fu">myIO</span>() <span class="sc">|&gt;</span></span>
+<span id="cb6-4"><a href="#cb6-4" tabindex="-1"></a>  <span class="fu">addIoLayer</span>(<span class="at">type =</span> <span class="st">&quot;raster&quot;</span>, <span class="at">label =</span> <span class="st">&quot;value&quot;</span>, <span class="at">data =</span> grid,</span>
+<span id="cb6-5"><a href="#cb6-5" tabindex="-1"></a>             <span class="at">mapping =</span> <span class="fu">list</span>(<span class="at">x_var =</span> <span class="st">&quot;x&quot;</span>, <span class="at">y_var =</span> <span class="st">&quot;y&quot;</span>, <span class="at">value =</span> <span class="st">&quot;value&quot;</span>),</span>
+<span id="cb6-6"><a href="#cb6-6" tabindex="-1"></a>             <span class="at">options =</span> <span class="fu">list</span>(<span class="at">palette =</span> <span class="st">&quot;cividis&quot;</span>))</span></code></pre></div>
+</div>
+<div id="profile" class="section level3">
+<h3>Profile</h3>
+<p>Points within a corridor along a line, as height against distance
+along the line, with the DEM height along the same line.
+<code>mydar_profile()</code> returns the corridor points as a data
+frame.</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a><span class="fu">mydar_profile_view</span>(walk, <span class="at">from =</span> line<span class="sc">$</span>from, <span class="at">to =</span> line<span class="sc">$</span>to, <span class="at">width =</span> <span class="fl">0.5</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a><span class="fu">head</span>(<span class="fu">mydar_profile</span>(walk, <span class="at">from =</span> line<span class="sc">$</span>from, <span class="at">to =</span> line<span class="sc">$</span>to))</span>
+<span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a><span class="co">#&gt;   distance       offset point_id     x      y         z class       class_name</span></span>
+<span id="cb8-3"><a href="#cb8-3" tabindex="-1"></a><span class="co">#&gt; 1    2.146 -0.200905845       73 2.146 13.593 0.3133428     3   Low vegetation</span></span>
+<span id="cb8-4"><a href="#cb8-4" tabindex="-1"></a><span class="co">#&gt; 2    2.332  0.018094155      100 2.332 13.812 0.3803428     0 Never classified</span></span>
+<span id="cb8-5"><a href="#cb8-5" tabindex="-1"></a><span class="co">#&gt; 3    2.349  0.009094155      106 2.349 13.803 0.3683428     3   Low vegetation</span></span>
+<span id="cb8-6"><a href="#cb8-6" tabindex="-1"></a><span class="co">#&gt; 4    2.400 -0.178905845      120 2.400 13.615 0.3873428     3   Low vegetation</span></span>
+<span id="cb8-7"><a href="#cb8-7" tabindex="-1"></a><span class="co">#&gt; 5    2.425 -0.159905845      125 2.425 13.634 0.3713428     3   Low vegetation</span></span>
+<span id="cb8-8"><a href="#cb8-8" tabindex="-1"></a><span class="co">#&gt; 6    2.523 -0.182905845      149 2.523 13.611 0.4223428     3   Low vegetation</span></span>
+<span id="cb8-9"><a href="#cb8-9" tabindex="-1"></a><span class="co">#&gt;      sigma_m source  r  g  b</span></span>
+<span id="cb8-10"><a href="#cb8-10" tabindex="-1"></a><span class="co">#&gt; 1 0.02614520  LiDAR 65 67 54</span></span>
+<span id="cb8-11"><a href="#cb8-11" tabindex="-1"></a><span class="co">#&gt; 2 0.02442709  LiDAR  0  0  0</span></span>
+<span id="cb8-12"><a href="#cb8-12" tabindex="-1"></a><span class="co">#&gt; 3 0.02496253  LiDAR 24 35 37</span></span>
+<span id="cb8-13"><a href="#cb8-13" tabindex="-1"></a><span class="co">#&gt; 4 0.02444370  LiDAR 32 45 51</span></span>
+<span id="cb8-14"><a href="#cb8-14" tabindex="-1"></a><span class="co">#&gt; 5 0.02521276  LiDAR 36 44 46</span></span>
+<span id="cb8-15"><a href="#cb8-15" tabindex="-1"></a><span class="co">#&gt; 6 0.02352853  LiDAR 35 49 50</span></span></code></pre></div>
+</div>
+<div id="uncertainty-and-qa" class="section level3">
+<h3>Uncertainty and QA</h3>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a><span class="fu">mydar_trajectory_view</span>(walk)</span>
+<span id="cb9-2"><a href="#cb9-2" tabindex="-1"></a><span class="fu">mydar_gps_view</span>(walk)</span>
+<span id="cb9-3"><a href="#cb9-3" tabindex="-1"></a><span class="fu">mydar_sigma_view</span>(walk)</span>
+<span id="cb9-4"><a href="#cb9-4" tabindex="-1"></a><span class="fu">mydar_accuracy_view</span>(walk)</span></code></pre></div>
+<p><code>mydar_gps_view()</code> plots each GPS fix’s residual against
+the fused track, next to the 95% residual the processing expected.
+<code>sigma_m</code> is the per-point 1-sigma per axis that the cloud
+stores, on a log10 axis because camera points (when a walk has them) run
+to meters while LiDAR stays near 2-3 cm; this walk is LiDAR only. The
+accuracy chart puts the shape figure (how well distances inside the walk
+hold) next to map position (where the walk sits on the map). Here the
+map position comes from phone GPS, so it is far larger than the shape
+figure within 5 m.</p>
+</div>
+</div>
+<div id="all-at-once" class="section level2">
+<h2>All at once</h2>
+<p><code>mydar_dashboard()</code> lays out the views on one page in the
+app’s order: the map first, then the profile, then the quality charts.
+In the map’s 2D view, turn on Select and drag a rectangle: the same
+points light up on the profile; hover the uncertainty or GPS chart and
+the other shows a cursor at the same moment (the GPS chart appears when
+the walk has GPS residuals).</p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a><span class="fu">mydar_dashboard</span>(walk, <span class="at">points =</span> <span class="fu">mydar_iphone_cloud</span>())</span></code></pre></div>
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>

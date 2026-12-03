@@ -1,5 +1,5 @@
 import { easingFor, staggerDelay } from "../transitions/easing.js";
-import { pointRadius, resolveColor, tagName } from "../utils/responsive.js";
+import { layerPointRadius, resolveColor, tagName } from "../utils/responsive.js";
 
 export class PointRenderer {
   static type = "point";
@@ -40,7 +40,7 @@ export class PointRenderer {
       .ease(easingFor(chart, d3.easeQuad))
       .duration(transitionSpeed)
       .delay(staggerDelay(chart, 0))
-      .attr("r", pointRadius(chart))
+      .attr("r", layerPointRadius(chart, layer))
       .style("fill", function(d) {
         return resolveColor(chart, d[layer.mapping.group], layer.color);
       })
@@ -53,7 +53,7 @@ export class PointRenderer {
 
     points.enter()
       .append("circle")
-      .attr("r", pointRadius(chart))
+      .attr("r", layerPointRadius(chart, layer))
       .style("fill", function(d) {
         return resolveColor(chart, d[layer.mapping.group], layer.color);
       })
@@ -117,7 +117,7 @@ function renderCrosshairsX(chart, layer) {
   crosshairsX.enter()
     .append("line")
     .style("fill", "none")
-    .style("stroke", "black")
+    .style("stroke", "var(--chart-mark-stroke, black)")
     .attr("clip-path", "url(#" + chart.element.id + "clip)")
     .style("opacity", 0.5)
     .attr("x1", function(d) { return chart.xScale(d[layer.mapping.x_var]); })
@@ -197,7 +197,7 @@ function renderWhiskerCaps(chart, layer) {
   caps.enter()
     .append("line")
     .style("fill", "none")
-    .style("stroke", "black")
+    .style("stroke", "var(--chart-mark-stroke, black)")
     .attr("clip-path", "url(#" + chart.element.id + "clip)")
     .style("opacity", 0.5)
     // Start collapsed at the whisker endpoint (center point)
@@ -239,7 +239,7 @@ function renderWhiskerLine(chart, layer) {
   lines.enter()
     .append("line")
     .style("fill", "none")
-    .style("stroke", "black")
+    .style("stroke", "var(--chart-mark-stroke, black)")
     .attr("clip-path", "url(#" + chart.element.id + "clip)")
     .style("opacity", 0.5)
     .attr("x1", function(d) { return chart.xScale(d[layer.mapping.x_var]); })
@@ -275,7 +275,7 @@ function renderCrosshairsY(chart, layer) {
   crosshairsY.enter()
     .append("line")
     .style("fill", "none")
-    .style("stroke", "black")
+    .style("stroke", "var(--chart-mark-stroke, black)")
     .attr("clip-path", "url(#" + chart.element.id + "clip)")
     .style("opacity", 0.5)
     .attr("x1", function(d) { return chart.xScale(d[layer.mapping.x_var]); })

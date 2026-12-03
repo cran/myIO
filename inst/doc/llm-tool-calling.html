@@ -381,15 +381,16 @@ server</strong> (covered at the end) for assistants.</p>
 <h2>A first example</h2>
 <p>List the chart types myIO knows about — this is the model’s menu:</p>
 <div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="fu">myio_list_chart_types</span>()</span>
-<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a><span class="co">#&gt;  [1] &quot;line&quot;            &quot;point&quot;           &quot;bar&quot;             &quot;hexbin&quot;         </span></span>
-<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a><span class="co">#&gt;  [5] &quot;treemap&quot;         &quot;gauge&quot;           &quot;donut&quot;           &quot;area&quot;           </span></span>
-<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a><span class="co">#&gt;  [9] &quot;groupedBar&quot;      &quot;histogram&quot;       &quot;heatmap&quot;         &quot;candlestick&quot;    </span></span>
-<span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a><span class="co">#&gt; [13] &quot;waterfall&quot;       &quot;sankey&quot;          &quot;boxplot&quot;         &quot;violin&quot;         </span></span>
-<span id="cb1-6"><a href="#cb1-6" tabindex="-1"></a><span class="co">#&gt; [17] &quot;ridgeline&quot;       &quot;rangeBar&quot;        &quot;text&quot;            &quot;regression&quot;     </span></span>
-<span id="cb1-7"><a href="#cb1-7" tabindex="-1"></a><span class="co">#&gt; [21] &quot;bracket&quot;         &quot;comparison&quot;      &quot;qq&quot;              &quot;lollipop&quot;       </span></span>
-<span id="cb1-8"><a href="#cb1-8" tabindex="-1"></a><span class="co">#&gt; [25] &quot;dumbbell&quot;        &quot;waffle&quot;          &quot;beeswarm&quot;        &quot;bump&quot;           </span></span>
-<span id="cb1-9"><a href="#cb1-9" tabindex="-1"></a><span class="co">#&gt; [29] &quot;radar&quot;           &quot;funnel&quot;          &quot;parallel&quot;        &quot;survfit&quot;        </span></span>
-<span id="cb1-10"><a href="#cb1-10" tabindex="-1"></a><span class="co">#&gt; [33] &quot;histogram_fit&quot;   &quot;calendarHeatmap&quot; &quot;quantile_dots&quot;   &quot;fan&quot;</span></span></code></pre></div>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a><span class="co">#&gt;  [1] &quot;field&quot;           &quot;line&quot;            &quot;point&quot;           &quot;bar&quot;            </span></span>
+<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a><span class="co">#&gt;  [5] &quot;hexbin&quot;          &quot;treemap&quot;         &quot;gauge&quot;           &quot;donut&quot;          </span></span>
+<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a><span class="co">#&gt;  [9] &quot;area&quot;            &quot;groupedBar&quot;      &quot;histogram&quot;       &quot;heatmap&quot;        </span></span>
+<span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a><span class="co">#&gt; [13] &quot;candlestick&quot;     &quot;waterfall&quot;       &quot;sankey&quot;          &quot;boxplot&quot;        </span></span>
+<span id="cb1-6"><a href="#cb1-6" tabindex="-1"></a><span class="co">#&gt; [17] &quot;violin&quot;          &quot;ridgeline&quot;       &quot;rangeBar&quot;        &quot;text&quot;           </span></span>
+<span id="cb1-7"><a href="#cb1-7" tabindex="-1"></a><span class="co">#&gt; [21] &quot;regression&quot;      &quot;bracket&quot;         &quot;comparison&quot;      &quot;qq&quot;             </span></span>
+<span id="cb1-8"><a href="#cb1-8" tabindex="-1"></a><span class="co">#&gt; [25] &quot;lollipop&quot;        &quot;dumbbell&quot;        &quot;waffle&quot;          &quot;beeswarm&quot;       </span></span>
+<span id="cb1-9"><a href="#cb1-9" tabindex="-1"></a><span class="co">#&gt; [29] &quot;bump&quot;            &quot;radar&quot;           &quot;funnel&quot;          &quot;parallel&quot;       </span></span>
+<span id="cb1-10"><a href="#cb1-10" tabindex="-1"></a><span class="co">#&gt; [33] &quot;survfit&quot;         &quot;histogram_fit&quot;   &quot;calendarHeatmap&quot; &quot;quantile_dots&quot;  </span></span>
+<span id="cb1-11"><a href="#cb1-11" tabindex="-1"></a><span class="co">#&gt; [37] &quot;fan&quot;             &quot;raster&quot;          &quot;image&quot;           &quot;pointcloud&quot;</span></span></code></pre></div>
 <p>Now suppose the assistant proposes a box plot but guesses the mapping
 keys:</p>
 <div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a>attempt <span class="ot">&lt;-</span> <span class="fu">list</span>(</span>
@@ -454,9 +455,9 @@ definitions the renderer uses — so it can’t drift out of sync with what
 myIO actually draws, and it covers the full surface, not a hand-picked
 subset:</p>
 <div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a><span class="fu">length</span>(<span class="fu">myio_list_chart_types</span>())   <span class="co"># chart types</span></span>
-<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a><span class="co">#&gt; [1] 36</span></span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a><span class="co">#&gt; [1] 40</span></span>
 <span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a><span class="fu">length</span>(<span class="fu">myio_list_functions</span>())     <span class="co"># exported function signatures</span></span>
-<span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a><span class="co">#&gt; [1] 48</span></span></code></pre></div></li>
+<span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a><span class="co">#&gt; [1] 69</span></span></code></pre></div></li>
 <li><p><strong>Stable, machine-readable errors.</strong> Every result is
 <code>{ valid, errors }</code>, and each error has a fixed
 <code>code</code> your code can branch on — never prose to parse:

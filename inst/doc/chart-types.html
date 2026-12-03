@@ -369,7 +369,8 @@ types.</p>
 <tr class="odd">
 <td>Continuous axes</td>
 <td><code>line</code>, <code>point</code>, <code>area</code>,
-<code>candlestick</code>, <code>bracket</code>, <code>qq</code></td>
+<code>candlestick</code>, <code>bracket</code>, <code>qq</code>,
+<code>raster</code>, <code>image</code></td>
 </tr>
 <tr class="even">
 <td>Categorical axes</td>
@@ -391,7 +392,7 @@ types.</p>
 <tr class="even">
 <td>Standalone</td>
 <td><code>hexbin</code>, <code>treemap</code>, <code>donut</code>,
-<code>gauge</code>, <code>sankey</code></td>
+<code>gauge</code>, <code>sankey</code>, <code>pointcloud</code></td>
 </tr>
 </tbody>
 </table>
@@ -552,6 +553,72 @@ Both axes are categorical. Mapping requires <code>x_var</code>,
 <span id="cb11-16"><a href="#cb11-16" tabindex="-1"></a>  <span class="fu">defineCategoricalAxis</span>(<span class="at">xAxis =</span> <span class="cn">TRUE</span>, <span class="at">yAxis =</span> <span class="cn">TRUE</span>) <span class="sc">|&gt;</span></span>
 <span id="cb11-17"><a href="#cb11-17" tabindex="-1"></a>  <span class="fu">setAxisFormat</span>(<span class="at">xLabel =</span> <span class="st">&quot;Quarter&quot;</span>, <span class="at">yLabel =</span> <span class="st">&quot;Segment&quot;</span>)</span></code></pre></div>
 </div>
+<div id="raster" class="section level3">
+<h3>Raster</h3>
+<p>A raster draws a regular grid of numeric cells, such as an elevation
+model, as one image on continuous x and y axes, so it can sit under
+point and line layers. Map <code>x_var</code> and <code>y_var</code> to
+cell centers and <code>value</code> to the cell value; an optional
+<code>shade</code> column (0-1) darkens cells, e.g. a hillshade. Cell
+size is taken from <code>options$cellWidth</code> /
+<code>cellHeight</code> or from the data’s spacing.
+<code>options$palette</code> is <code>&quot;viridis&quot;</code> (default),
+<code>&quot;cividis&quot;</code> or <code>&quot;greys&quot;</code>. Hover a cell for its
+value.</p>
+<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" tabindex="-1"></a>grid <span class="ot">&lt;-</span> <span class="fu">expand.grid</span>(<span class="at">x =</span> <span class="fu">seq</span>(<span class="dv">0</span>, <span class="dv">5</span>, <span class="at">by =</span> <span class="fl">0.1</span>), <span class="at">y =</span> <span class="fu">seq</span>(<span class="dv">0</span>, <span class="dv">3</span>, <span class="at">by =</span> <span class="fl">0.1</span>))</span>
+<span id="cb12-2"><a href="#cb12-2" tabindex="-1"></a>grid<span class="sc">$</span>height <span class="ot">&lt;-</span> <span class="fu">sin</span>(grid<span class="sc">$</span>x) <span class="sc">*</span> <span class="fu">cos</span>(grid<span class="sc">$</span>y)</span>
+<span id="cb12-3"><a href="#cb12-3" tabindex="-1"></a></span>
+<span id="cb12-4"><a href="#cb12-4" tabindex="-1"></a><span class="fu">myIO</span>() <span class="sc">|&gt;</span></span>
+<span id="cb12-5"><a href="#cb12-5" tabindex="-1"></a>  <span class="fu">addIoLayer</span>(</span>
+<span id="cb12-6"><a href="#cb12-6" tabindex="-1"></a>    <span class="at">type =</span> <span class="st">&quot;raster&quot;</span>,</span>
+<span id="cb12-7"><a href="#cb12-7" tabindex="-1"></a>    <span class="at">label =</span> <span class="st">&quot;Height&quot;</span>,</span>
+<span id="cb12-8"><a href="#cb12-8" tabindex="-1"></a>    <span class="at">data =</span> grid,</span>
+<span id="cb12-9"><a href="#cb12-9" tabindex="-1"></a>    <span class="at">mapping =</span> <span class="fu">list</span>(<span class="at">x_var =</span> <span class="st">&quot;x&quot;</span>, <span class="at">y_var =</span> <span class="st">&quot;y&quot;</span>, <span class="at">value =</span> <span class="st">&quot;height&quot;</span>)</span>
+<span id="cb12-10"><a href="#cb12-10" tabindex="-1"></a>  )</span></code></pre></div>
+<p><code>mydar_terrain_view()</code> uses it for myDAR walk DEMs; see
+<code>vignette(&quot;mydar-walks&quot;)</code>.</p>
+</div>
+<div id="image" class="section level3">
+<h3>Image</h3>
+<p>An image layer stretches a picture over the x/y extent of its rows
+and draws it under every other layer, e.g. an orthophoto under points
+and a track. Give the picture as <code>options$src</code> (a
+<code>data:</code> URL or a web URL) and map <code>x_var</code> /
+<code>y_var</code> to its corners. Pair it with
+<code>setEqualAspect()</code> so a meter is the same length on both
+axes.</p>
+<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" tabindex="-1"></a>corners <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">x =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">20</span>), <span class="at">y =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">15</span>))</span>
+<span id="cb13-2"><a href="#cb13-2" tabindex="-1"></a><span class="fu">myIO</span>() <span class="sc">|&gt;</span></span>
+<span id="cb13-3"><a href="#cb13-3" tabindex="-1"></a>  <span class="fu">addIoLayer</span>(<span class="at">type =</span> <span class="st">&quot;image&quot;</span>, <span class="at">label =</span> <span class="st">&quot;Orthophoto&quot;</span>, <span class="at">data =</span> corners,</span>
+<span id="cb13-4"><a href="#cb13-4" tabindex="-1"></a>             <span class="at">mapping =</span> <span class="fu">list</span>(<span class="at">x_var =</span> <span class="st">&quot;x&quot;</span>, <span class="at">y_var =</span> <span class="st">&quot;y&quot;</span>),</span>
+<span id="cb13-5"><a href="#cb13-5" tabindex="-1"></a>             <span class="at">options =</span> <span class="fu">list</span>(<span class="at">src =</span> <span class="st">&quot;https://example.org/ortho.png&quot;</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb13-6"><a href="#cb13-6" tabindex="-1"></a>  <span class="fu">setEqualAspect</span>()</span></code></pre></div>
+</div>
+<div id="point-cloud" class="section level3">
+<h3>Point cloud</h3>
+<p><code>pointcloud</code> draws large point clouds with WebGL in their
+own panel: drag to orbit, shift-drag to pan, scroll or pinch to zoom,
+and switch between 3D and a top-down 2D plan. Map <code>x_var</code>,
+<code>y_var</code>, <code>z_var</code>, and optionally <code>red</code>,
+<code>green</code>, <code>blue</code> (0-255), <code>class</code> and
+<code>sigma</code>; chips in the view switch the coloring between RGB,
+class, height and sigma. The points are sent packed as binary, so
+hundreds of thousands draw smoothly. Options: <code>color</code>,
+<code>mode</code> (<code>&quot;3d&quot;</code> or <code>&quot;plan&quot;</code>),
+<code>pointSize</code>, <code>classColors</code>,
+<code>classNames</code>, <code>ortho</code>
+(<code>list(src, extent, z)</code>), <code>track</code> (list of
+<code>c(x, y, z)</code>), and <code>caption</code>
+(<code>list(shape, shapeNote, map, mapNote)</code>).
+<code>mydar_cloud_view()</code> fills them in for a myDAR walk.</p>
+<div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" tabindex="-1"></a>cloud <span class="ot">&lt;-</span> <span class="fu">mydar_iphone_cloud</span>()</span>
+<span id="cb14-2"><a href="#cb14-2" tabindex="-1"></a><span class="fu">myIO</span>(<span class="at">height =</span> <span class="st">&quot;560px&quot;</span>) <span class="sc">|&gt;</span></span>
+<span id="cb14-3"><a href="#cb14-3" tabindex="-1"></a>  <span class="fu">addIoLayer</span>(<span class="at">type =</span> <span class="st">&quot;pointcloud&quot;</span>, <span class="at">label =</span> <span class="st">&quot;Cloud&quot;</span>, <span class="at">data =</span> cloud,</span>
+<span id="cb14-4"><a href="#cb14-4" tabindex="-1"></a>             <span class="at">mapping =</span> <span class="fu">list</span>(<span class="at">x_var =</span> <span class="st">&quot;x&quot;</span>, <span class="at">y_var =</span> <span class="st">&quot;y&quot;</span>, <span class="at">z_var =</span> <span class="st">&quot;z&quot;</span>,</span>
+<span id="cb14-5"><a href="#cb14-5" tabindex="-1"></a>                            <span class="at">red =</span> <span class="st">&quot;r&quot;</span>, <span class="at">green =</span> <span class="st">&quot;g&quot;</span>, <span class="at">blue =</span> <span class="st">&quot;b&quot;</span>, <span class="at">class =</span> <span class="st">&quot;class&quot;</span>),</span>
+<span id="cb14-6"><a href="#cb14-6" tabindex="-1"></a>             <span class="at">options =</span> <span class="fu">list</span>(<span class="at">color =</span> <span class="st">&quot;rgb&quot;</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb14-7"><a href="#cb14-7" tabindex="-1"></a>  <span class="fu">setMargin</span>(<span class="at">top =</span> <span class="dv">0</span>, <span class="at">bottom =</span> <span class="dv">0</span>, <span class="at">left =</span> <span class="dv">0</span>, <span class="at">right =</span> <span class="dv">0</span>)</span></code></pre></div>
+</div>
 <div id="calendar-heatmap" class="section level3">
 <h3>Calendar Heatmap</h3>
 <p>Calendar heatmaps render daily values as a GitHub-contributions-style
@@ -559,20 +626,20 @@ grid: one cell per day, seven rows per week, with month labels across
 the top. The chart is scoped to a single calendar year in v1.2. Mapping
 requires <code>date</code> (any Date or ISO <code>&quot;YYYY-MM-DD&quot;</code>
 string) and <code>value</code> (numeric):</p>
-<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">42</span>)</span>
-<span id="cb12-2"><a href="#cb12-2" tabindex="-1"></a>df <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
-<span id="cb12-3"><a href="#cb12-3" tabindex="-1"></a>  <span class="at">day     =</span> <span class="fu">as.Date</span>(<span class="st">&quot;2026-01-01&quot;</span>) <span class="sc">+</span> <span class="dv">0</span><span class="sc">:</span><span class="dv">364</span>,</span>
-<span id="cb12-4"><a href="#cb12-4" tabindex="-1"></a>  <span class="at">commits =</span> <span class="fu">rpois</span>(<span class="dv">365</span>, <span class="at">lambda =</span> <span class="dv">3</span>)</span>
-<span id="cb12-5"><a href="#cb12-5" tabindex="-1"></a>)</span>
-<span id="cb12-6"><a href="#cb12-6" tabindex="-1"></a></span>
-<span id="cb12-7"><a href="#cb12-7" tabindex="-1"></a><span class="fu">myIO</span>() <span class="sc">|&gt;</span></span>
-<span id="cb12-8"><a href="#cb12-8" tabindex="-1"></a>  <span class="fu">addIoLayer</span>(</span>
-<span id="cb12-9"><a href="#cb12-9" tabindex="-1"></a>    <span class="at">type =</span> <span class="st">&quot;calendarHeatmap&quot;</span>,</span>
-<span id="cb12-10"><a href="#cb12-10" tabindex="-1"></a>    <span class="at">color =</span> <span class="st">&quot;#4E79A7&quot;</span>,</span>
-<span id="cb12-11"><a href="#cb12-11" tabindex="-1"></a>    <span class="at">label =</span> <span class="st">&quot;Daily commits&quot;</span>,</span>
-<span id="cb12-12"><a href="#cb12-12" tabindex="-1"></a>    <span class="at">data =</span> df,</span>
-<span id="cb12-13"><a href="#cb12-13" tabindex="-1"></a>    <span class="at">mapping =</span> <span class="fu">list</span>(<span class="at">date =</span> <span class="st">&quot;day&quot;</span>, <span class="at">value =</span> <span class="st">&quot;commits&quot;</span>)</span>
-<span id="cb12-14"><a href="#cb12-14" tabindex="-1"></a>  )</span></code></pre></div>
+<div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">42</span>)</span>
+<span id="cb15-2"><a href="#cb15-2" tabindex="-1"></a>df <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb15-3"><a href="#cb15-3" tabindex="-1"></a>  <span class="at">day     =</span> <span class="fu">as.Date</span>(<span class="st">&quot;2026-01-01&quot;</span>) <span class="sc">+</span> <span class="dv">0</span><span class="sc">:</span><span class="dv">364</span>,</span>
+<span id="cb15-4"><a href="#cb15-4" tabindex="-1"></a>  <span class="at">commits =</span> <span class="fu">rpois</span>(<span class="dv">365</span>, <span class="at">lambda =</span> <span class="dv">3</span>)</span>
+<span id="cb15-5"><a href="#cb15-5" tabindex="-1"></a>)</span>
+<span id="cb15-6"><a href="#cb15-6" tabindex="-1"></a></span>
+<span id="cb15-7"><a href="#cb15-7" tabindex="-1"></a><span class="fu">myIO</span>() <span class="sc">|&gt;</span></span>
+<span id="cb15-8"><a href="#cb15-8" tabindex="-1"></a>  <span class="fu">addIoLayer</span>(</span>
+<span id="cb15-9"><a href="#cb15-9" tabindex="-1"></a>    <span class="at">type =</span> <span class="st">&quot;calendarHeatmap&quot;</span>,</span>
+<span id="cb15-10"><a href="#cb15-10" tabindex="-1"></a>    <span class="at">color =</span> <span class="st">&quot;#4E79A7&quot;</span>,</span>
+<span id="cb15-11"><a href="#cb15-11" tabindex="-1"></a>    <span class="at">label =</span> <span class="st">&quot;Daily commits&quot;</span>,</span>
+<span id="cb15-12"><a href="#cb15-12" tabindex="-1"></a>    <span class="at">data =</span> df,</span>
+<span id="cb15-13"><a href="#cb15-13" tabindex="-1"></a>    <span class="at">mapping =</span> <span class="fu">list</span>(<span class="at">date =</span> <span class="st">&quot;day&quot;</span>, <span class="at">value =</span> <span class="st">&quot;commits&quot;</span>)</span>
+<span id="cb15-14"><a href="#cb15-14" tabindex="-1"></a>  )</span></code></pre></div>
 <p>Use <code>options$weekStart = &quot;monday&quot;</code> for ISO week ordering.
 Two calendars linked via
 <code>linkCharts(a, b, on = &quot;day&quot;, cursor = TRUE)</code> synchronize the
@@ -584,67 +651,67 @@ hover crosshair by date across both charts.</p>
 close &gt;= open, red bars indicate close &lt; open. Mapping requires
 <code>x_var</code>, <code>open</code>, <code>high</code>,
 <code>low</code>, and <code>close</code>:</p>
-<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" tabindex="-1"></a>df <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
-<span id="cb13-2"><a href="#cb13-2" tabindex="-1"></a>  <span class="at">day =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">10</span>,</span>
-<span id="cb13-3"><a href="#cb13-3" tabindex="-1"></a>  <span class="at">open  =</span> <span class="fu">c</span>(<span class="dv">10</span>, <span class="dv">12</span>, <span class="dv">11</span>, <span class="dv">14</span>, <span class="dv">13</span>, <span class="dv">15</span>, <span class="dv">14</span>, <span class="dv">16</span>, <span class="dv">15</span>, <span class="dv">17</span>),</span>
-<span id="cb13-4"><a href="#cb13-4" tabindex="-1"></a>  <span class="at">high  =</span> <span class="fu">c</span>(<span class="dv">14</span>, <span class="dv">15</span>, <span class="dv">14</span>, <span class="dv">17</span>, <span class="dv">16</span>, <span class="dv">18</span>, <span class="dv">17</span>, <span class="dv">19</span>, <span class="dv">18</span>, <span class="dv">20</span>),</span>
-<span id="cb13-5"><a href="#cb13-5" tabindex="-1"></a>  <span class="at">low   =</span> <span class="fu">c</span>(<span class="dv">9</span>,  <span class="dv">11</span>, <span class="dv">10</span>, <span class="dv">13</span>, <span class="dv">12</span>, <span class="dv">14</span>, <span class="dv">13</span>, <span class="dv">15</span>, <span class="dv">14</span>, <span class="dv">16</span>),</span>
-<span id="cb13-6"><a href="#cb13-6" tabindex="-1"></a>  <span class="at">close =</span> <span class="fu">c</span>(<span class="dv">12</span>, <span class="dv">11</span>, <span class="dv">14</span>, <span class="dv">13</span>, <span class="dv">15</span>, <span class="dv">14</span>, <span class="dv">16</span>, <span class="dv">15</span>, <span class="dv">17</span>, <span class="dv">19</span>)</span>
-<span id="cb13-7"><a href="#cb13-7" tabindex="-1"></a>)</span>
-<span id="cb13-8"><a href="#cb13-8" tabindex="-1"></a></span>
-<span id="cb13-9"><a href="#cb13-9" tabindex="-1"></a><span class="fu">myIO</span>() <span class="sc">|&gt;</span></span>
-<span id="cb13-10"><a href="#cb13-10" tabindex="-1"></a>  <span class="fu">addIoLayer</span>(</span>
-<span id="cb13-11"><a href="#cb13-11" tabindex="-1"></a>    <span class="at">type =</span> <span class="st">&quot;candlestick&quot;</span>,</span>
-<span id="cb13-12"><a href="#cb13-12" tabindex="-1"></a>    <span class="at">label =</span> <span class="st">&quot;Price&quot;</span>,</span>
-<span id="cb13-13"><a href="#cb13-13" tabindex="-1"></a>    <span class="at">data =</span> df,</span>
-<span id="cb13-14"><a href="#cb13-14" tabindex="-1"></a>    <span class="at">mapping =</span> <span class="fu">list</span>(</span>
-<span id="cb13-15"><a href="#cb13-15" tabindex="-1"></a>      <span class="at">x_var =</span> <span class="st">&quot;day&quot;</span>, <span class="at">open =</span> <span class="st">&quot;open&quot;</span>,</span>
-<span id="cb13-16"><a href="#cb13-16" tabindex="-1"></a>      <span class="at">high =</span> <span class="st">&quot;high&quot;</span>, <span class="at">low =</span> <span class="st">&quot;low&quot;</span>, <span class="at">close =</span> <span class="st">&quot;close&quot;</span></span>
-<span id="cb13-17"><a href="#cb13-17" tabindex="-1"></a>    )</span>
-<span id="cb13-18"><a href="#cb13-18" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
-<span id="cb13-19"><a href="#cb13-19" tabindex="-1"></a>  <span class="fu">setAxisFormat</span>(<span class="at">xAxis =</span> <span class="st">&quot;.0f&quot;</span>, <span class="at">yAxis =</span> <span class="st">&quot;$,.0f&quot;</span>,</span>
-<span id="cb13-20"><a href="#cb13-20" tabindex="-1"></a>                <span class="at">xLabel =</span> <span class="st">&quot;Day&quot;</span>, <span class="at">yLabel =</span> <span class="st">&quot;Price&quot;</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb16"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" tabindex="-1"></a>df <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb16-2"><a href="#cb16-2" tabindex="-1"></a>  <span class="at">day =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">10</span>,</span>
+<span id="cb16-3"><a href="#cb16-3" tabindex="-1"></a>  <span class="at">open  =</span> <span class="fu">c</span>(<span class="dv">10</span>, <span class="dv">12</span>, <span class="dv">11</span>, <span class="dv">14</span>, <span class="dv">13</span>, <span class="dv">15</span>, <span class="dv">14</span>, <span class="dv">16</span>, <span class="dv">15</span>, <span class="dv">17</span>),</span>
+<span id="cb16-4"><a href="#cb16-4" tabindex="-1"></a>  <span class="at">high  =</span> <span class="fu">c</span>(<span class="dv">14</span>, <span class="dv">15</span>, <span class="dv">14</span>, <span class="dv">17</span>, <span class="dv">16</span>, <span class="dv">18</span>, <span class="dv">17</span>, <span class="dv">19</span>, <span class="dv">18</span>, <span class="dv">20</span>),</span>
+<span id="cb16-5"><a href="#cb16-5" tabindex="-1"></a>  <span class="at">low   =</span> <span class="fu">c</span>(<span class="dv">9</span>,  <span class="dv">11</span>, <span class="dv">10</span>, <span class="dv">13</span>, <span class="dv">12</span>, <span class="dv">14</span>, <span class="dv">13</span>, <span class="dv">15</span>, <span class="dv">14</span>, <span class="dv">16</span>),</span>
+<span id="cb16-6"><a href="#cb16-6" tabindex="-1"></a>  <span class="at">close =</span> <span class="fu">c</span>(<span class="dv">12</span>, <span class="dv">11</span>, <span class="dv">14</span>, <span class="dv">13</span>, <span class="dv">15</span>, <span class="dv">14</span>, <span class="dv">16</span>, <span class="dv">15</span>, <span class="dv">17</span>, <span class="dv">19</span>)</span>
+<span id="cb16-7"><a href="#cb16-7" tabindex="-1"></a>)</span>
+<span id="cb16-8"><a href="#cb16-8" tabindex="-1"></a></span>
+<span id="cb16-9"><a href="#cb16-9" tabindex="-1"></a><span class="fu">myIO</span>() <span class="sc">|&gt;</span></span>
+<span id="cb16-10"><a href="#cb16-10" tabindex="-1"></a>  <span class="fu">addIoLayer</span>(</span>
+<span id="cb16-11"><a href="#cb16-11" tabindex="-1"></a>    <span class="at">type =</span> <span class="st">&quot;candlestick&quot;</span>,</span>
+<span id="cb16-12"><a href="#cb16-12" tabindex="-1"></a>    <span class="at">label =</span> <span class="st">&quot;Price&quot;</span>,</span>
+<span id="cb16-13"><a href="#cb16-13" tabindex="-1"></a>    <span class="at">data =</span> df,</span>
+<span id="cb16-14"><a href="#cb16-14" tabindex="-1"></a>    <span class="at">mapping =</span> <span class="fu">list</span>(</span>
+<span id="cb16-15"><a href="#cb16-15" tabindex="-1"></a>      <span class="at">x_var =</span> <span class="st">&quot;day&quot;</span>, <span class="at">open =</span> <span class="st">&quot;open&quot;</span>,</span>
+<span id="cb16-16"><a href="#cb16-16" tabindex="-1"></a>      <span class="at">high =</span> <span class="st">&quot;high&quot;</span>, <span class="at">low =</span> <span class="st">&quot;low&quot;</span>, <span class="at">close =</span> <span class="st">&quot;close&quot;</span></span>
+<span id="cb16-17"><a href="#cb16-17" tabindex="-1"></a>    )</span>
+<span id="cb16-18"><a href="#cb16-18" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb16-19"><a href="#cb16-19" tabindex="-1"></a>  <span class="fu">setAxisFormat</span>(<span class="at">xAxis =</span> <span class="st">&quot;.0f&quot;</span>, <span class="at">yAxis =</span> <span class="st">&quot;$,.0f&quot;</span>,</span>
+<span id="cb16-20"><a href="#cb16-20" tabindex="-1"></a>                <span class="at">xLabel =</span> <span class="st">&quot;Day&quot;</span>, <span class="at">yLabel =</span> <span class="st">&quot;Price&quot;</span>)</span></code></pre></div>
 </div>
 <div id="waterfall" class="section level3">
 <h3>Waterfall</h3>
 <p>Waterfall charts show how an initial value is affected by sequential
 positive and negative changes. The <code>cumulative</code> transform is
 auto-applied. Mark summary rows with a <code>total</code> mapping:</p>
-<div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" tabindex="-1"></a>df <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
-<span id="cb14-2"><a href="#cb14-2" tabindex="-1"></a>  <span class="at">step  =</span> <span class="fu">c</span>(<span class="st">&quot;Revenue&quot;</span>, <span class="st">&quot;COGS&quot;</span>, <span class="st">&quot;Gross Profit&quot;</span>, <span class="st">&quot;OpEx&quot;</span>, <span class="st">&quot;Net Income&quot;</span>),</span>
-<span id="cb14-3"><a href="#cb14-3" tabindex="-1"></a>  <span class="at">value =</span> <span class="fu">c</span>(<span class="dv">500</span>, <span class="sc">-</span><span class="dv">200</span>, <span class="cn">NA</span>, <span class="sc">-</span><span class="dv">150</span>, <span class="cn">NA</span>),</span>
-<span id="cb14-4"><a href="#cb14-4" tabindex="-1"></a>  <span class="at">is_total =</span> <span class="fu">c</span>(<span class="cn">FALSE</span>, <span class="cn">FALSE</span>, <span class="cn">TRUE</span>, <span class="cn">FALSE</span>, <span class="cn">TRUE</span>)</span>
-<span id="cb14-5"><a href="#cb14-5" tabindex="-1"></a>)</span>
-<span id="cb14-6"><a href="#cb14-6" tabindex="-1"></a></span>
-<span id="cb14-7"><a href="#cb14-7" tabindex="-1"></a><span class="fu">myIO</span>() <span class="sc">|&gt;</span></span>
-<span id="cb14-8"><a href="#cb14-8" tabindex="-1"></a>  <span class="fu">addIoLayer</span>(</span>
-<span id="cb14-9"><a href="#cb14-9" tabindex="-1"></a>    <span class="at">type =</span> <span class="st">&quot;waterfall&quot;</span>,</span>
-<span id="cb14-10"><a href="#cb14-10" tabindex="-1"></a>    <span class="at">label =</span> <span class="st">&quot;P&amp;L&quot;</span>,</span>
-<span id="cb14-11"><a href="#cb14-11" tabindex="-1"></a>    <span class="at">data =</span> df,</span>
-<span id="cb14-12"><a href="#cb14-12" tabindex="-1"></a>    <span class="at">mapping =</span> <span class="fu">list</span>(<span class="at">x_var =</span> <span class="st">&quot;step&quot;</span>, <span class="at">y_var =</span> <span class="st">&quot;value&quot;</span>, <span class="at">total =</span> <span class="st">&quot;is_total&quot;</span>)</span>
-<span id="cb14-13"><a href="#cb14-13" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
-<span id="cb14-14"><a href="#cb14-14" tabindex="-1"></a>  <span class="fu">defineCategoricalAxis</span>(<span class="at">xAxis =</span> <span class="cn">TRUE</span>) <span class="sc">|&gt;</span></span>
-<span id="cb14-15"><a href="#cb14-15" tabindex="-1"></a>  <span class="fu">setAxisFormat</span>(<span class="at">yAxis =</span> <span class="st">&quot;$,.0f&quot;</span>, <span class="at">xLabel =</span> <span class="st">&quot;Step&quot;</span>, <span class="at">yLabel =</span> <span class="st">&quot;Amount&quot;</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb17"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" tabindex="-1"></a>df <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb17-2"><a href="#cb17-2" tabindex="-1"></a>  <span class="at">step  =</span> <span class="fu">c</span>(<span class="st">&quot;Revenue&quot;</span>, <span class="st">&quot;COGS&quot;</span>, <span class="st">&quot;Gross Profit&quot;</span>, <span class="st">&quot;OpEx&quot;</span>, <span class="st">&quot;Net Income&quot;</span>),</span>
+<span id="cb17-3"><a href="#cb17-3" tabindex="-1"></a>  <span class="at">value =</span> <span class="fu">c</span>(<span class="dv">500</span>, <span class="sc">-</span><span class="dv">200</span>, <span class="cn">NA</span>, <span class="sc">-</span><span class="dv">150</span>, <span class="cn">NA</span>),</span>
+<span id="cb17-4"><a href="#cb17-4" tabindex="-1"></a>  <span class="at">is_total =</span> <span class="fu">c</span>(<span class="cn">FALSE</span>, <span class="cn">FALSE</span>, <span class="cn">TRUE</span>, <span class="cn">FALSE</span>, <span class="cn">TRUE</span>)</span>
+<span id="cb17-5"><a href="#cb17-5" tabindex="-1"></a>)</span>
+<span id="cb17-6"><a href="#cb17-6" tabindex="-1"></a></span>
+<span id="cb17-7"><a href="#cb17-7" tabindex="-1"></a><span class="fu">myIO</span>() <span class="sc">|&gt;</span></span>
+<span id="cb17-8"><a href="#cb17-8" tabindex="-1"></a>  <span class="fu">addIoLayer</span>(</span>
+<span id="cb17-9"><a href="#cb17-9" tabindex="-1"></a>    <span class="at">type =</span> <span class="st">&quot;waterfall&quot;</span>,</span>
+<span id="cb17-10"><a href="#cb17-10" tabindex="-1"></a>    <span class="at">label =</span> <span class="st">&quot;P&amp;L&quot;</span>,</span>
+<span id="cb17-11"><a href="#cb17-11" tabindex="-1"></a>    <span class="at">data =</span> df,</span>
+<span id="cb17-12"><a href="#cb17-12" tabindex="-1"></a>    <span class="at">mapping =</span> <span class="fu">list</span>(<span class="at">x_var =</span> <span class="st">&quot;step&quot;</span>, <span class="at">y_var =</span> <span class="st">&quot;value&quot;</span>, <span class="at">total =</span> <span class="st">&quot;is_total&quot;</span>)</span>
+<span id="cb17-13"><a href="#cb17-13" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb17-14"><a href="#cb17-14" tabindex="-1"></a>  <span class="fu">defineCategoricalAxis</span>(<span class="at">xAxis =</span> <span class="cn">TRUE</span>) <span class="sc">|&gt;</span></span>
+<span id="cb17-15"><a href="#cb17-15" tabindex="-1"></a>  <span class="fu">setAxisFormat</span>(<span class="at">yAxis =</span> <span class="st">&quot;$,.0f&quot;</span>, <span class="at">xLabel =</span> <span class="st">&quot;Step&quot;</span>, <span class="at">yLabel =</span> <span class="st">&quot;Amount&quot;</span>)</span></code></pre></div>
 </div>
 <div id="sankey" class="section level3">
 <h3>Sankey</h3>
 <p>Sankey diagrams show flows between nodes. Mapping requires
 <code>source</code>, <code>target</code>, and <code>value</code>. This
 is a standalone type and cannot be mixed with other charts:</p>
-<div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" tabindex="-1"></a>df <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
-<span id="cb15-2"><a href="#cb15-2" tabindex="-1"></a>  <span class="at">source =</span> <span class="fu">c</span>(<span class="st">&quot;Budget&quot;</span>, <span class="st">&quot;Budget&quot;</span>, <span class="st">&quot;Sales&quot;</span>, <span class="st">&quot;Sales&quot;</span>, <span class="st">&quot;Marketing&quot;</span>),</span>
-<span id="cb15-3"><a href="#cb15-3" tabindex="-1"></a>  <span class="at">target =</span> <span class="fu">c</span>(<span class="st">&quot;Sales&quot;</span>, <span class="st">&quot;Marketing&quot;</span>, <span class="st">&quot;Revenue&quot;</span>, <span class="st">&quot;Leads&quot;</span>, <span class="st">&quot;Leads&quot;</span>),</span>
-<span id="cb15-4"><a href="#cb15-4" tabindex="-1"></a>  <span class="at">value  =</span> <span class="fu">c</span>(<span class="dv">40</span>, <span class="dv">20</span>, <span class="dv">30</span>, <span class="dv">10</span>, <span class="dv">15</span>)</span>
-<span id="cb15-5"><a href="#cb15-5" tabindex="-1"></a>)</span>
-<span id="cb15-6"><a href="#cb15-6" tabindex="-1"></a></span>
-<span id="cb15-7"><a href="#cb15-7" tabindex="-1"></a><span class="fu">myIO</span>() <span class="sc">|&gt;</span></span>
-<span id="cb15-8"><a href="#cb15-8" tabindex="-1"></a>  <span class="fu">addIoLayer</span>(</span>
-<span id="cb15-9"><a href="#cb15-9" tabindex="-1"></a>    <span class="at">type =</span> <span class="st">&quot;sankey&quot;</span>,</span>
-<span id="cb15-10"><a href="#cb15-10" tabindex="-1"></a>    <span class="at">color =</span> <span class="fu">c</span>(<span class="st">&quot;#4E79A7&quot;</span>, <span class="st">&quot;#F28E2B&quot;</span>, <span class="st">&quot;#E15759&quot;</span>, <span class="st">&quot;#76B7B2&quot;</span>, <span class="st">&quot;#59A14F&quot;</span>),</span>
-<span id="cb15-11"><a href="#cb15-11" tabindex="-1"></a>    <span class="at">label =</span> <span class="st">&quot;Flow&quot;</span>,</span>
-<span id="cb15-12"><a href="#cb15-12" tabindex="-1"></a>    <span class="at">data =</span> df,</span>
-<span id="cb15-13"><a href="#cb15-13" tabindex="-1"></a>    <span class="at">mapping =</span> <span class="fu">list</span>(<span class="at">source =</span> <span class="st">&quot;source&quot;</span>, <span class="at">target =</span> <span class="st">&quot;target&quot;</span>, <span class="at">value =</span> <span class="st">&quot;value&quot;</span>)</span>
-<span id="cb15-14"><a href="#cb15-14" tabindex="-1"></a>  )</span></code></pre></div>
+<div class="sourceCode" id="cb18"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" tabindex="-1"></a>df <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb18-2"><a href="#cb18-2" tabindex="-1"></a>  <span class="at">source =</span> <span class="fu">c</span>(<span class="st">&quot;Budget&quot;</span>, <span class="st">&quot;Budget&quot;</span>, <span class="st">&quot;Sales&quot;</span>, <span class="st">&quot;Sales&quot;</span>, <span class="st">&quot;Marketing&quot;</span>),</span>
+<span id="cb18-3"><a href="#cb18-3" tabindex="-1"></a>  <span class="at">target =</span> <span class="fu">c</span>(<span class="st">&quot;Sales&quot;</span>, <span class="st">&quot;Marketing&quot;</span>, <span class="st">&quot;Revenue&quot;</span>, <span class="st">&quot;Leads&quot;</span>, <span class="st">&quot;Leads&quot;</span>),</span>
+<span id="cb18-4"><a href="#cb18-4" tabindex="-1"></a>  <span class="at">value  =</span> <span class="fu">c</span>(<span class="dv">40</span>, <span class="dv">20</span>, <span class="dv">30</span>, <span class="dv">10</span>, <span class="dv">15</span>)</span>
+<span id="cb18-5"><a href="#cb18-5" tabindex="-1"></a>)</span>
+<span id="cb18-6"><a href="#cb18-6" tabindex="-1"></a></span>
+<span id="cb18-7"><a href="#cb18-7" tabindex="-1"></a><span class="fu">myIO</span>() <span class="sc">|&gt;</span></span>
+<span id="cb18-8"><a href="#cb18-8" tabindex="-1"></a>  <span class="fu">addIoLayer</span>(</span>
+<span id="cb18-9"><a href="#cb18-9" tabindex="-1"></a>    <span class="at">type =</span> <span class="st">&quot;sankey&quot;</span>,</span>
+<span id="cb18-10"><a href="#cb18-10" tabindex="-1"></a>    <span class="at">color =</span> <span class="fu">c</span>(<span class="st">&quot;#4E79A7&quot;</span>, <span class="st">&quot;#F28E2B&quot;</span>, <span class="st">&quot;#E15759&quot;</span>, <span class="st">&quot;#76B7B2&quot;</span>, <span class="st">&quot;#59A14F&quot;</span>),</span>
+<span id="cb18-11"><a href="#cb18-11" tabindex="-1"></a>    <span class="at">label =</span> <span class="st">&quot;Flow&quot;</span>,</span>
+<span id="cb18-12"><a href="#cb18-12" tabindex="-1"></a>    <span class="at">data =</span> df,</span>
+<span id="cb18-13"><a href="#cb18-13" tabindex="-1"></a>    <span class="at">mapping =</span> <span class="fu">list</span>(<span class="at">source =</span> <span class="st">&quot;source&quot;</span>, <span class="at">target =</span> <span class="st">&quot;target&quot;</span>, <span class="at">value =</span> <span class="st">&quot;value&quot;</span>)</span>
+<span id="cb18-14"><a href="#cb18-14" tabindex="-1"></a>  )</span></code></pre></div>
 </div>
 <div id="boxplot-composite" class="section level3">
 <h3>Boxplot (Composite)</h3>
@@ -652,16 +719,16 @@ is a standalone type and cannot be mixed with other charts:</p>
 (IQR box), point (whiskers, median), and optional outlier layers.
 Mapping requires <code>x_var</code> (categorical) and <code>y_var</code>
 (numeric):</p>
-<div class="sourceCode" id="cb16"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" tabindex="-1"></a><span class="fu">myIO</span>() <span class="sc">|&gt;</span></span>
-<span id="cb16-2"><a href="#cb16-2" tabindex="-1"></a>  <span class="fu">addIoLayer</span>(</span>
-<span id="cb16-3"><a href="#cb16-3" tabindex="-1"></a>    <span class="at">type =</span> <span class="st">&quot;boxplot&quot;</span>,</span>
-<span id="cb16-4"><a href="#cb16-4" tabindex="-1"></a>    <span class="at">color =</span> <span class="st">&quot;#4E79A7&quot;</span>,</span>
-<span id="cb16-5"><a href="#cb16-5" tabindex="-1"></a>    <span class="at">label =</span> <span class="st">&quot;Sepal Length&quot;</span>,</span>
-<span id="cb16-6"><a href="#cb16-6" tabindex="-1"></a>    <span class="at">data =</span> iris,</span>
-<span id="cb16-7"><a href="#cb16-7" tabindex="-1"></a>    <span class="at">mapping =</span> <span class="fu">list</span>(<span class="at">x_var =</span> <span class="st">&quot;Species&quot;</span>, <span class="at">y_var =</span> <span class="st">&quot;Sepal.Length&quot;</span>),</span>
-<span id="cb16-8"><a href="#cb16-8" tabindex="-1"></a>    <span class="at">options =</span> <span class="fu">list</span>(<span class="at">showOutliers =</span> <span class="cn">TRUE</span>)</span>
-<span id="cb16-9"><a href="#cb16-9" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
-<span id="cb16-10"><a href="#cb16-10" tabindex="-1"></a>  <span class="fu">setAxisFormat</span>(<span class="at">xLabel =</span> <span class="st">&quot;Species&quot;</span>, <span class="at">yLabel =</span> <span class="st">&quot;Sepal Length (cm)&quot;</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb19"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" tabindex="-1"></a><span class="fu">myIO</span>() <span class="sc">|&gt;</span></span>
+<span id="cb19-2"><a href="#cb19-2" tabindex="-1"></a>  <span class="fu">addIoLayer</span>(</span>
+<span id="cb19-3"><a href="#cb19-3" tabindex="-1"></a>    <span class="at">type =</span> <span class="st">&quot;boxplot&quot;</span>,</span>
+<span id="cb19-4"><a href="#cb19-4" tabindex="-1"></a>    <span class="at">color =</span> <span class="st">&quot;#4E79A7&quot;</span>,</span>
+<span id="cb19-5"><a href="#cb19-5" tabindex="-1"></a>    <span class="at">label =</span> <span class="st">&quot;Sepal Length&quot;</span>,</span>
+<span id="cb19-6"><a href="#cb19-6" tabindex="-1"></a>    <span class="at">data =</span> iris,</span>
+<span id="cb19-7"><a href="#cb19-7" tabindex="-1"></a>    <span class="at">mapping =</span> <span class="fu">list</span>(<span class="at">x_var =</span> <span class="st">&quot;Species&quot;</span>, <span class="at">y_var =</span> <span class="st">&quot;Sepal.Length&quot;</span>),</span>
+<span id="cb19-8"><a href="#cb19-8" tabindex="-1"></a>    <span class="at">options =</span> <span class="fu">list</span>(<span class="at">showOutliers =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb19-9"><a href="#cb19-9" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb19-10"><a href="#cb19-10" tabindex="-1"></a>  <span class="fu">setAxisFormat</span>(<span class="at">xLabel =</span> <span class="st">&quot;Species&quot;</span>, <span class="at">yLabel =</span> <span class="st">&quot;Sepal Length (cm)&quot;</span>)</span></code></pre></div>
 <p>Options: <code>showOutliers</code> (default TRUE),
 <code>whiskerType</code> (“tukey” or “minmax”).</p>
 </div>
@@ -670,16 +737,16 @@ Mapping requires <code>x_var</code> (categorical) and <code>y_var</code>
 <p>Violin plots show the distribution shape via a mirrored kernel
 density estimate. They expand into area (density), optional box (IQR),
 and optional median point layers:</p>
-<div class="sourceCode" id="cb17"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" tabindex="-1"></a><span class="fu">myIO</span>() <span class="sc">|&gt;</span></span>
-<span id="cb17-2"><a href="#cb17-2" tabindex="-1"></a>  <span class="fu">addIoLayer</span>(</span>
-<span id="cb17-3"><a href="#cb17-3" tabindex="-1"></a>    <span class="at">type =</span> <span class="st">&quot;violin&quot;</span>,</span>
-<span id="cb17-4"><a href="#cb17-4" tabindex="-1"></a>    <span class="at">color =</span> <span class="st">&quot;#59A14F&quot;</span>,</span>
-<span id="cb17-5"><a href="#cb17-5" tabindex="-1"></a>    <span class="at">label =</span> <span class="st">&quot;Distribution&quot;</span>,</span>
-<span id="cb17-6"><a href="#cb17-6" tabindex="-1"></a>    <span class="at">data =</span> iris,</span>
-<span id="cb17-7"><a href="#cb17-7" tabindex="-1"></a>    <span class="at">mapping =</span> <span class="fu">list</span>(<span class="at">x_var =</span> <span class="st">&quot;Species&quot;</span>, <span class="at">y_var =</span> <span class="st">&quot;Sepal.Length&quot;</span>),</span>
-<span id="cb17-8"><a href="#cb17-8" tabindex="-1"></a>    <span class="at">options =</span> <span class="fu">list</span>(<span class="at">showBox =</span> <span class="cn">TRUE</span>, <span class="at">showMedian =</span> <span class="cn">TRUE</span>)</span>
-<span id="cb17-9"><a href="#cb17-9" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
-<span id="cb17-10"><a href="#cb17-10" tabindex="-1"></a>  <span class="fu">setAxisFormat</span>(<span class="at">xLabel =</span> <span class="st">&quot;Species&quot;</span>, <span class="at">yLabel =</span> <span class="st">&quot;Sepal Length (cm)&quot;</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb20"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" tabindex="-1"></a><span class="fu">myIO</span>() <span class="sc">|&gt;</span></span>
+<span id="cb20-2"><a href="#cb20-2" tabindex="-1"></a>  <span class="fu">addIoLayer</span>(</span>
+<span id="cb20-3"><a href="#cb20-3" tabindex="-1"></a>    <span class="at">type =</span> <span class="st">&quot;violin&quot;</span>,</span>
+<span id="cb20-4"><a href="#cb20-4" tabindex="-1"></a>    <span class="at">color =</span> <span class="st">&quot;#59A14F&quot;</span>,</span>
+<span id="cb20-5"><a href="#cb20-5" tabindex="-1"></a>    <span class="at">label =</span> <span class="st">&quot;Distribution&quot;</span>,</span>
+<span id="cb20-6"><a href="#cb20-6" tabindex="-1"></a>    <span class="at">data =</span> iris,</span>
+<span id="cb20-7"><a href="#cb20-7" tabindex="-1"></a>    <span class="at">mapping =</span> <span class="fu">list</span>(<span class="at">x_var =</span> <span class="st">&quot;Species&quot;</span>, <span class="at">y_var =</span> <span class="st">&quot;Sepal.Length&quot;</span>),</span>
+<span id="cb20-8"><a href="#cb20-8" tabindex="-1"></a>    <span class="at">options =</span> <span class="fu">list</span>(<span class="at">showBox =</span> <span class="cn">TRUE</span>, <span class="at">showMedian =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb20-9"><a href="#cb20-9" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb20-10"><a href="#cb20-10" tabindex="-1"></a>  <span class="fu">setAxisFormat</span>(<span class="at">xLabel =</span> <span class="st">&quot;Species&quot;</span>, <span class="at">yLabel =</span> <span class="st">&quot;Sepal Length (cm)&quot;</span>)</span></code></pre></div>
 <p>Options: <code>showBox</code> (TRUE), <code>showMedian</code> (TRUE),
 <code>showPoints</code> (FALSE), <code>bandwidth</code> (KDE bandwidth,
 default “nrd0”).</p>
@@ -691,19 +758,19 @@ comparing distributions across groups. They expand into one area
 sub-layer per group value. Mapping requires <code>x_var</code> (numeric
 values), <code>y_var</code> (numeric), and <code>group</code>
 (categorical):</p>
-<div class="sourceCode" id="cb18"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" tabindex="-1"></a>df <span class="ot">&lt;-</span> mtcars</span>
-<span id="cb18-2"><a href="#cb18-2" tabindex="-1"></a>df<span class="sc">$</span>cyl <span class="ot">&lt;-</span> <span class="fu">as.character</span>(df<span class="sc">$</span>cyl)</span>
-<span id="cb18-3"><a href="#cb18-3" tabindex="-1"></a></span>
-<span id="cb18-4"><a href="#cb18-4" tabindex="-1"></a><span class="fu">myIO</span>() <span class="sc">|&gt;</span></span>
-<span id="cb18-5"><a href="#cb18-5" tabindex="-1"></a>  <span class="fu">addIoLayer</span>(</span>
-<span id="cb18-6"><a href="#cb18-6" tabindex="-1"></a>    <span class="at">type =</span> <span class="st">&quot;ridgeline&quot;</span>,</span>
-<span id="cb18-7"><a href="#cb18-7" tabindex="-1"></a>    <span class="at">color =</span> <span class="fu">c</span>(<span class="st">&quot;#4E79A7&quot;</span>, <span class="st">&quot;#F28E2B&quot;</span>, <span class="st">&quot;#E15759&quot;</span>),</span>
-<span id="cb18-8"><a href="#cb18-8" tabindex="-1"></a>    <span class="at">label =</span> <span class="st">&quot;MPG by Cylinders&quot;</span>,</span>
-<span id="cb18-9"><a href="#cb18-9" tabindex="-1"></a>    <span class="at">data =</span> df,</span>
-<span id="cb18-10"><a href="#cb18-10" tabindex="-1"></a>    <span class="at">mapping =</span> <span class="fu">list</span>(<span class="at">x_var =</span> <span class="st">&quot;hp&quot;</span>, <span class="at">y_var =</span> <span class="st">&quot;mpg&quot;</span>, <span class="at">group =</span> <span class="st">&quot;cyl&quot;</span>),</span>
-<span id="cb18-11"><a href="#cb18-11" tabindex="-1"></a>    <span class="at">options =</span> <span class="fu">list</span>(<span class="at">overlap =</span> <span class="fl">0.5</span>)</span>
-<span id="cb18-12"><a href="#cb18-12" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
-<span id="cb18-13"><a href="#cb18-13" tabindex="-1"></a>  <span class="fu">setAxisFormat</span>(<span class="at">xLabel =</span> <span class="st">&quot;Horsepower&quot;</span>, <span class="at">yLabel =</span> <span class="st">&quot;Cylinders&quot;</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb21"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" tabindex="-1"></a>df <span class="ot">&lt;-</span> mtcars</span>
+<span id="cb21-2"><a href="#cb21-2" tabindex="-1"></a>df<span class="sc">$</span>cyl <span class="ot">&lt;-</span> <span class="fu">as.character</span>(df<span class="sc">$</span>cyl)</span>
+<span id="cb21-3"><a href="#cb21-3" tabindex="-1"></a></span>
+<span id="cb21-4"><a href="#cb21-4" tabindex="-1"></a><span class="fu">myIO</span>() <span class="sc">|&gt;</span></span>
+<span id="cb21-5"><a href="#cb21-5" tabindex="-1"></a>  <span class="fu">addIoLayer</span>(</span>
+<span id="cb21-6"><a href="#cb21-6" tabindex="-1"></a>    <span class="at">type =</span> <span class="st">&quot;ridgeline&quot;</span>,</span>
+<span id="cb21-7"><a href="#cb21-7" tabindex="-1"></a>    <span class="at">color =</span> <span class="fu">c</span>(<span class="st">&quot;#4E79A7&quot;</span>, <span class="st">&quot;#F28E2B&quot;</span>, <span class="st">&quot;#E15759&quot;</span>),</span>
+<span id="cb21-8"><a href="#cb21-8" tabindex="-1"></a>    <span class="at">label =</span> <span class="st">&quot;MPG by Cylinders&quot;</span>,</span>
+<span id="cb21-9"><a href="#cb21-9" tabindex="-1"></a>    <span class="at">data =</span> df,</span>
+<span id="cb21-10"><a href="#cb21-10" tabindex="-1"></a>    <span class="at">mapping =</span> <span class="fu">list</span>(<span class="at">x_var =</span> <span class="st">&quot;hp&quot;</span>, <span class="at">y_var =</span> <span class="st">&quot;mpg&quot;</span>, <span class="at">group =</span> <span class="st">&quot;cyl&quot;</span>),</span>
+<span id="cb21-11"><a href="#cb21-11" tabindex="-1"></a>    <span class="at">options =</span> <span class="fu">list</span>(<span class="at">overlap =</span> <span class="fl">0.5</span>)</span>
+<span id="cb21-12"><a href="#cb21-12" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb21-13"><a href="#cb21-13" tabindex="-1"></a>  <span class="fu">setAxisFormat</span>(<span class="at">xLabel =</span> <span class="st">&quot;Horsepower&quot;</span>, <span class="at">yLabel =</span> <span class="st">&quot;Cylinders&quot;</span>)</span></code></pre></div>
 <p>Options: <code>overlap</code> (0-1, default 0.6),
 <code>bandwidth</code> (KDE bandwidth).</p>
 </div>
@@ -714,15 +781,15 @@ theoretical distribution to assess normality. The composite expands into
 a point layer (Q-Q scatter), a reference line (through Q1/Q3), and an
 optional confidence envelope. Only <code>y_var</code> is required in the
 mapping:</p>
-<div class="sourceCode" id="cb19"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" tabindex="-1"></a><span class="fu">myIO</span>() <span class="sc">|&gt;</span></span>
-<span id="cb19-2"><a href="#cb19-2" tabindex="-1"></a>  <span class="fu">addIoLayer</span>(</span>
-<span id="cb19-3"><a href="#cb19-3" tabindex="-1"></a>    <span class="at">type =</span> <span class="st">&quot;qq&quot;</span>,</span>
-<span id="cb19-4"><a href="#cb19-4" tabindex="-1"></a>    <span class="at">color =</span> <span class="st">&quot;#4E79A7&quot;</span>,</span>
-<span id="cb19-5"><a href="#cb19-5" tabindex="-1"></a>    <span class="at">label =</span> <span class="st">&quot;MPG Normality&quot;</span>,</span>
-<span id="cb19-6"><a href="#cb19-6" tabindex="-1"></a>    <span class="at">data =</span> mtcars,</span>
-<span id="cb19-7"><a href="#cb19-7" tabindex="-1"></a>    <span class="at">mapping =</span> <span class="fu">list</span>(<span class="at">y_var =</span> <span class="st">&quot;mpg&quot;</span>)</span>
-<span id="cb19-8"><a href="#cb19-8" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
-<span id="cb19-9"><a href="#cb19-9" tabindex="-1"></a>  <span class="fu">setAxisFormat</span>(<span class="at">xLabel =</span> <span class="st">&quot;Theoretical Quantiles&quot;</span>, <span class="at">yLabel =</span> <span class="st">&quot;Sample Quantiles&quot;</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb22"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" tabindex="-1"></a><span class="fu">myIO</span>() <span class="sc">|&gt;</span></span>
+<span id="cb22-2"><a href="#cb22-2" tabindex="-1"></a>  <span class="fu">addIoLayer</span>(</span>
+<span id="cb22-3"><a href="#cb22-3" tabindex="-1"></a>    <span class="at">type =</span> <span class="st">&quot;qq&quot;</span>,</span>
+<span id="cb22-4"><a href="#cb22-4" tabindex="-1"></a>    <span class="at">color =</span> <span class="st">&quot;#4E79A7&quot;</span>,</span>
+<span id="cb22-5"><a href="#cb22-5" tabindex="-1"></a>    <span class="at">label =</span> <span class="st">&quot;MPG Normality&quot;</span>,</span>
+<span id="cb22-6"><a href="#cb22-6" tabindex="-1"></a>    <span class="at">data =</span> mtcars,</span>
+<span id="cb22-7"><a href="#cb22-7" tabindex="-1"></a>    <span class="at">mapping =</span> <span class="fu">list</span>(<span class="at">y_var =</span> <span class="st">&quot;mpg&quot;</span>)</span>
+<span id="cb22-8"><a href="#cb22-8" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb22-9"><a href="#cb22-9" tabindex="-1"></a>  <span class="fu">setAxisFormat</span>(<span class="at">xLabel =</span> <span class="st">&quot;Theoretical Quantiles&quot;</span>, <span class="at">yLabel =</span> <span class="st">&quot;Sample Quantiles&quot;</span>)</span></code></pre></div>
 <p>Options: <code>envelope</code> (TRUE), <code>conf_level</code>
 (0.95), <code>distribution</code> (“norm”), <code>qfunc</code> (custom
 quantile function). Supports grouped Q-Q via <code>group</code>
@@ -733,16 +800,16 @@ mapping.</p>
 <p>Comparison plots combine boxplots with pairwise significance brackets
 showing p-values from hypothesis tests. The composite expands into
 boxplot sub-layers plus a bracket layer with test results:</p>
-<div class="sourceCode" id="cb20"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" tabindex="-1"></a><span class="fu">myIO</span>() <span class="sc">|&gt;</span></span>
-<span id="cb20-2"><a href="#cb20-2" tabindex="-1"></a>  <span class="fu">addIoLayer</span>(</span>
-<span id="cb20-3"><a href="#cb20-3" tabindex="-1"></a>    <span class="at">type =</span> <span class="st">&quot;comparison&quot;</span>,</span>
-<span id="cb20-4"><a href="#cb20-4" tabindex="-1"></a>    <span class="at">color =</span> <span class="st">&quot;#4E79A7&quot;</span>,</span>
-<span id="cb20-5"><a href="#cb20-5" tabindex="-1"></a>    <span class="at">label =</span> <span class="st">&quot;Species Comparison&quot;</span>,</span>
-<span id="cb20-6"><a href="#cb20-6" tabindex="-1"></a>    <span class="at">data =</span> iris,</span>
-<span id="cb20-7"><a href="#cb20-7" tabindex="-1"></a>    <span class="at">mapping =</span> <span class="fu">list</span>(<span class="at">x_var =</span> <span class="st">&quot;Species&quot;</span>, <span class="at">y_var =</span> <span class="st">&quot;Sepal.Width&quot;</span>),</span>
-<span id="cb20-8"><a href="#cb20-8" tabindex="-1"></a>    <span class="at">options =</span> <span class="fu">list</span>(<span class="at">method =</span> <span class="st">&quot;t.test&quot;</span>, <span class="at">p_adjust =</span> <span class="st">&quot;bonferroni&quot;</span>)</span>
-<span id="cb20-9"><a href="#cb20-9" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
-<span id="cb20-10"><a href="#cb20-10" tabindex="-1"></a>  <span class="fu">setAxisFormat</span>(<span class="at">xLabel =</span> <span class="st">&quot;Species&quot;</span>, <span class="at">yLabel =</span> <span class="st">&quot;Sepal Width (cm)&quot;</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb23"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" tabindex="-1"></a><span class="fu">myIO</span>() <span class="sc">|&gt;</span></span>
+<span id="cb23-2"><a href="#cb23-2" tabindex="-1"></a>  <span class="fu">addIoLayer</span>(</span>
+<span id="cb23-3"><a href="#cb23-3" tabindex="-1"></a>    <span class="at">type =</span> <span class="st">&quot;comparison&quot;</span>,</span>
+<span id="cb23-4"><a href="#cb23-4" tabindex="-1"></a>    <span class="at">color =</span> <span class="st">&quot;#4E79A7&quot;</span>,</span>
+<span id="cb23-5"><a href="#cb23-5" tabindex="-1"></a>    <span class="at">label =</span> <span class="st">&quot;Species Comparison&quot;</span>,</span>
+<span id="cb23-6"><a href="#cb23-6" tabindex="-1"></a>    <span class="at">data =</span> iris,</span>
+<span id="cb23-7"><a href="#cb23-7" tabindex="-1"></a>    <span class="at">mapping =</span> <span class="fu">list</span>(<span class="at">x_var =</span> <span class="st">&quot;Species&quot;</span>, <span class="at">y_var =</span> <span class="st">&quot;Sepal.Width&quot;</span>),</span>
+<span id="cb23-8"><a href="#cb23-8" tabindex="-1"></a>    <span class="at">options =</span> <span class="fu">list</span>(<span class="at">method =</span> <span class="st">&quot;t.test&quot;</span>, <span class="at">p_adjust =</span> <span class="st">&quot;bonferroni&quot;</span>)</span>
+<span id="cb23-9"><a href="#cb23-9" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb23-10"><a href="#cb23-10" tabindex="-1"></a>  <span class="fu">setAxisFormat</span>(<span class="at">xLabel =</span> <span class="st">&quot;Species&quot;</span>, <span class="at">yLabel =</span> <span class="st">&quot;Sepal Width (cm)&quot;</span>)</span></code></pre></div>
 <p>Options: <code>method</code> (“t.test” or “wilcox.test”),
 <code>p_adjust</code> (“none”, “bonferroni”, “holm”, “BH”),
 <code>comparisons</code> (list of specific pairs),
@@ -753,18 +820,18 @@ boxplot sub-layers plus a bracket layer with test results:</p>
 <p>Brackets can also be added as a standalone layer on top of any
 grouped chart. Use <code>transform = &quot;pairwise_test&quot;</code> to compute
 significance tests:</p>
-<div class="sourceCode" id="cb21"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" tabindex="-1"></a><span class="fu">myIO</span>() <span class="sc">|&gt;</span></span>
-<span id="cb21-2"><a href="#cb21-2" tabindex="-1"></a>  <span class="fu">addIoLayer</span>(</span>
-<span id="cb21-3"><a href="#cb21-3" tabindex="-1"></a>    <span class="at">type =</span> <span class="st">&quot;boxplot&quot;</span>, <span class="at">color =</span> <span class="st">&quot;#4E79A7&quot;</span>,</span>
-<span id="cb21-4"><a href="#cb21-4" tabindex="-1"></a>    <span class="at">label =</span> <span class="st">&quot;Sepal Width&quot;</span>, <span class="at">data =</span> iris,</span>
-<span id="cb21-5"><a href="#cb21-5" tabindex="-1"></a>    <span class="at">mapping =</span> <span class="fu">list</span>(<span class="at">x_var =</span> <span class="st">&quot;Species&quot;</span>, <span class="at">y_var =</span> <span class="st">&quot;Sepal.Width&quot;</span>)</span>
-<span id="cb21-6"><a href="#cb21-6" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
-<span id="cb21-7"><a href="#cb21-7" tabindex="-1"></a>  <span class="fu">addIoLayer</span>(</span>
-<span id="cb21-8"><a href="#cb21-8" tabindex="-1"></a>    <span class="at">type =</span> <span class="st">&quot;bracket&quot;</span>, <span class="at">label =</span> <span class="st">&quot;Tests&quot;</span>,</span>
-<span id="cb21-9"><a href="#cb21-9" tabindex="-1"></a>    <span class="at">transform =</span> <span class="st">&quot;pairwise_test&quot;</span>, <span class="at">data =</span> iris,</span>
-<span id="cb21-10"><a href="#cb21-10" tabindex="-1"></a>    <span class="at">mapping =</span> <span class="fu">list</span>(<span class="at">x_var =</span> <span class="st">&quot;Species&quot;</span>, <span class="at">y_var =</span> <span class="st">&quot;Sepal.Width&quot;</span>),</span>
-<span id="cb21-11"><a href="#cb21-11" tabindex="-1"></a>    <span class="at">options =</span> <span class="fu">list</span>(<span class="at">method =</span> <span class="st">&quot;wilcox.test&quot;</span>, <span class="at">p_adjust =</span> <span class="st">&quot;holm&quot;</span>)</span>
-<span id="cb21-12"><a href="#cb21-12" tabindex="-1"></a>  )</span></code></pre></div>
+<div class="sourceCode" id="cb24"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" tabindex="-1"></a><span class="fu">myIO</span>() <span class="sc">|&gt;</span></span>
+<span id="cb24-2"><a href="#cb24-2" tabindex="-1"></a>  <span class="fu">addIoLayer</span>(</span>
+<span id="cb24-3"><a href="#cb24-3" tabindex="-1"></a>    <span class="at">type =</span> <span class="st">&quot;boxplot&quot;</span>, <span class="at">color =</span> <span class="st">&quot;#4E79A7&quot;</span>,</span>
+<span id="cb24-4"><a href="#cb24-4" tabindex="-1"></a>    <span class="at">label =</span> <span class="st">&quot;Sepal Width&quot;</span>, <span class="at">data =</span> iris,</span>
+<span id="cb24-5"><a href="#cb24-5" tabindex="-1"></a>    <span class="at">mapping =</span> <span class="fu">list</span>(<span class="at">x_var =</span> <span class="st">&quot;Species&quot;</span>, <span class="at">y_var =</span> <span class="st">&quot;Sepal.Width&quot;</span>)</span>
+<span id="cb24-6"><a href="#cb24-6" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb24-7"><a href="#cb24-7" tabindex="-1"></a>  <span class="fu">addIoLayer</span>(</span>
+<span id="cb24-8"><a href="#cb24-8" tabindex="-1"></a>    <span class="at">type =</span> <span class="st">&quot;bracket&quot;</span>, <span class="at">label =</span> <span class="st">&quot;Tests&quot;</span>,</span>
+<span id="cb24-9"><a href="#cb24-9" tabindex="-1"></a>    <span class="at">transform =</span> <span class="st">&quot;pairwise_test&quot;</span>, <span class="at">data =</span> iris,</span>
+<span id="cb24-10"><a href="#cb24-10" tabindex="-1"></a>    <span class="at">mapping =</span> <span class="fu">list</span>(<span class="at">x_var =</span> <span class="st">&quot;Species&quot;</span>, <span class="at">y_var =</span> <span class="st">&quot;Sepal.Width&quot;</span>),</span>
+<span id="cb24-11"><a href="#cb24-11" tabindex="-1"></a>    <span class="at">options =</span> <span class="fu">list</span>(<span class="at">method =</span> <span class="st">&quot;wilcox.test&quot;</span>, <span class="at">p_adjust =</span> <span class="st">&quot;holm&quot;</span>)</span>
+<span id="cb24-12"><a href="#cb24-12" tabindex="-1"></a>  )</span></code></pre></div>
 <hr />
 </div>
 </div>
@@ -772,29 +839,133 @@ significance tests:</p>
 <h2>Combining Chart Types</h2>
 <p>You can overlay compatible chart types on a single widget. Here we
 layer points, a connecting line, and a linear model trend line:</p>
-<div class="sourceCode" id="cb22"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" tabindex="-1"></a><span class="fu">myIO</span>() <span class="sc">|&gt;</span></span>
-<span id="cb22-2"><a href="#cb22-2" tabindex="-1"></a>  <span class="fu">addIoLayer</span>(</span>
-<span id="cb22-3"><a href="#cb22-3" tabindex="-1"></a>    <span class="at">type =</span> <span class="st">&quot;point&quot;</span>,</span>
-<span id="cb22-4"><a href="#cb22-4" tabindex="-1"></a>    <span class="at">color =</span> <span class="st">&quot;steelblue&quot;</span>,</span>
-<span id="cb22-5"><a href="#cb22-5" tabindex="-1"></a>    <span class="at">label =</span> <span class="st">&quot;points&quot;</span>,</span>
-<span id="cb22-6"><a href="#cb22-6" tabindex="-1"></a>    <span class="at">data =</span> mtcars,</span>
-<span id="cb22-7"><a href="#cb22-7" tabindex="-1"></a>    <span class="at">mapping =</span> <span class="fu">list</span>(<span class="at">x_var =</span> <span class="st">&quot;wt&quot;</span>, <span class="at">y_var =</span> <span class="st">&quot;mpg&quot;</span>)</span>
-<span id="cb22-8"><a href="#cb22-8" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
-<span id="cb22-9"><a href="#cb22-9" tabindex="-1"></a>  <span class="fu">addIoLayer</span>(</span>
-<span id="cb22-10"><a href="#cb22-10" tabindex="-1"></a>    <span class="at">type =</span> <span class="st">&quot;line&quot;</span>,</span>
-<span id="cb22-11"><a href="#cb22-11" tabindex="-1"></a>    <span class="at">color =</span> <span class="st">&quot;orange&quot;</span>,</span>
-<span id="cb22-12"><a href="#cb22-12" tabindex="-1"></a>    <span class="at">label =</span> <span class="st">&quot;line&quot;</span>,</span>
-<span id="cb22-13"><a href="#cb22-13" tabindex="-1"></a>    <span class="at">data =</span> mtcars,</span>
-<span id="cb22-14"><a href="#cb22-14" tabindex="-1"></a>    <span class="at">mapping =</span> <span class="fu">list</span>(<span class="at">x_var =</span> <span class="st">&quot;wt&quot;</span>, <span class="at">y_var =</span> <span class="st">&quot;mpg&quot;</span>)</span>
-<span id="cb22-15"><a href="#cb22-15" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
-<span id="cb22-16"><a href="#cb22-16" tabindex="-1"></a>  <span class="fu">addIoLayer</span>(</span>
-<span id="cb22-17"><a href="#cb22-17" tabindex="-1"></a>    <span class="at">type =</span> <span class="st">&quot;line&quot;</span>,</span>
-<span id="cb22-18"><a href="#cb22-18" tabindex="-1"></a>    <span class="at">transform =</span> <span class="st">&quot;lm&quot;</span>,</span>
-<span id="cb22-19"><a href="#cb22-19" tabindex="-1"></a>    <span class="at">color =</span> <span class="st">&quot;red&quot;</span>,</span>
-<span id="cb22-20"><a href="#cb22-20" tabindex="-1"></a>    <span class="at">label =</span> <span class="st">&quot;trend&quot;</span>,</span>
-<span id="cb22-21"><a href="#cb22-21" tabindex="-1"></a>    <span class="at">data =</span> mtcars,</span>
-<span id="cb22-22"><a href="#cb22-22" tabindex="-1"></a>    <span class="at">mapping =</span> <span class="fu">list</span>(<span class="at">x_var =</span> <span class="st">&quot;wt&quot;</span>, <span class="at">y_var =</span> <span class="st">&quot;mpg&quot;</span>)</span>
-<span id="cb22-23"><a href="#cb22-23" tabindex="-1"></a>  )</span></code></pre></div>
+<div class="sourceCode" id="cb25"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" tabindex="-1"></a><span class="fu">myIO</span>() <span class="sc">|&gt;</span></span>
+<span id="cb25-2"><a href="#cb25-2" tabindex="-1"></a>  <span class="fu">addIoLayer</span>(</span>
+<span id="cb25-3"><a href="#cb25-3" tabindex="-1"></a>    <span class="at">type =</span> <span class="st">&quot;point&quot;</span>,</span>
+<span id="cb25-4"><a href="#cb25-4" tabindex="-1"></a>    <span class="at">color =</span> <span class="st">&quot;steelblue&quot;</span>,</span>
+<span id="cb25-5"><a href="#cb25-5" tabindex="-1"></a>    <span class="at">label =</span> <span class="st">&quot;points&quot;</span>,</span>
+<span id="cb25-6"><a href="#cb25-6" tabindex="-1"></a>    <span class="at">data =</span> mtcars,</span>
+<span id="cb25-7"><a href="#cb25-7" tabindex="-1"></a>    <span class="at">mapping =</span> <span class="fu">list</span>(<span class="at">x_var =</span> <span class="st">&quot;wt&quot;</span>, <span class="at">y_var =</span> <span class="st">&quot;mpg&quot;</span>)</span>
+<span id="cb25-8"><a href="#cb25-8" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb25-9"><a href="#cb25-9" tabindex="-1"></a>  <span class="fu">addIoLayer</span>(</span>
+<span id="cb25-10"><a href="#cb25-10" tabindex="-1"></a>    <span class="at">type =</span> <span class="st">&quot;line&quot;</span>,</span>
+<span id="cb25-11"><a href="#cb25-11" tabindex="-1"></a>    <span class="at">color =</span> <span class="st">&quot;orange&quot;</span>,</span>
+<span id="cb25-12"><a href="#cb25-12" tabindex="-1"></a>    <span class="at">label =</span> <span class="st">&quot;line&quot;</span>,</span>
+<span id="cb25-13"><a href="#cb25-13" tabindex="-1"></a>    <span class="at">data =</span> mtcars,</span>
+<span id="cb25-14"><a href="#cb25-14" tabindex="-1"></a>    <span class="at">mapping =</span> <span class="fu">list</span>(<span class="at">x_var =</span> <span class="st">&quot;wt&quot;</span>, <span class="at">y_var =</span> <span class="st">&quot;mpg&quot;</span>)</span>
+<span id="cb25-15"><a href="#cb25-15" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb25-16"><a href="#cb25-16" tabindex="-1"></a>  <span class="fu">addIoLayer</span>(</span>
+<span id="cb25-17"><a href="#cb25-17" tabindex="-1"></a>    <span class="at">type =</span> <span class="st">&quot;line&quot;</span>,</span>
+<span id="cb25-18"><a href="#cb25-18" tabindex="-1"></a>    <span class="at">transform =</span> <span class="st">&quot;lm&quot;</span>,</span>
+<span id="cb25-19"><a href="#cb25-19" tabindex="-1"></a>    <span class="at">color =</span> <span class="st">&quot;red&quot;</span>,</span>
+<span id="cb25-20"><a href="#cb25-20" tabindex="-1"></a>    <span class="at">label =</span> <span class="st">&quot;trend&quot;</span>,</span>
+<span id="cb25-21"><a href="#cb25-21" tabindex="-1"></a>    <span class="at">data =</span> mtcars,</span>
+<span id="cb25-22"><a href="#cb25-22" tabindex="-1"></a>    <span class="at">mapping =</span> <span class="fu">list</span>(<span class="at">x_var =</span> <span class="st">&quot;wt&quot;</span>, <span class="at">y_var =</span> <span class="st">&quot;mpg&quot;</span>)</span>
+<span id="cb25-23"><a href="#cb25-23" tabindex="-1"></a>  )</span></code></pre></div>
+</div>
+<div id="field-tracking" class="section level2">
+<h2>Field tracking</h2>
+<p><code>field</code> displays long-form player and ball observations on
+a soccer pitch. Map <code>x_var</code> and <code>y_var</code> to numeric
+meters, <code>time</code> to numeric seconds, and <code>entity</code> to
+a stable identifier. Optional <code>team</code>, <code>label</code>, and
+<code>kind</code> mappings supply team filters, marker labels, and the
+ball marker (<code>kind = &quot;ball&quot;</code>). Use this type alone.</p>
+<div class="sourceCode" id="cb26"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" tabindex="-1"></a><span class="fu">myIO</span>(tracking) <span class="sc">|&gt;</span></span>
+<span id="cb26-2"><a href="#cb26-2" tabindex="-1"></a>  <span class="fu">addIoLayer</span>(<span class="st">&quot;field&quot;</span>, <span class="at">label =</span> <span class="st">&quot;Match&quot;</span>, <span class="at">mapping =</span> <span class="fu">list</span>(</span>
+<span id="cb26-3"><a href="#cb26-3" tabindex="-1"></a>    <span class="at">x_var =</span> <span class="st">&quot;x&quot;</span>, <span class="at">y_var =</span> <span class="st">&quot;y&quot;</span>, <span class="at">time =</span> <span class="st">&quot;time&quot;</span>, <span class="at">entity =</span> <span class="st">&quot;entity_id&quot;</span>,</span>
+<span id="cb26-4"><a href="#cb26-4" tabindex="-1"></a>    <span class="at">team =</span> <span class="st">&quot;team&quot;</span>, <span class="at">label =</span> <span class="st">&quot;label&quot;</span>, <span class="at">kind =</span> <span class="st">&quot;kind&quot;</span></span>
+<span id="cb26-5"><a href="#cb26-5" tabindex="-1"></a>  ), <span class="at">options =</span> <span class="fu">list</span>(<span class="at">pitchLength =</span> <span class="dv">105</span>, <span class="at">pitchWidth =</span> <span class="dv">68</span>, <span class="at">maxGap =</span> <span class="fl">0.5</span>,</span>
+<span id="cb26-6"><a href="#cb26-6" tabindex="-1"></a>                    <span class="at">events =</span> events))</span></code></pre></div>
+<p><code>pitchLength</code> and <code>pitchWidth</code> default to 105
+and 68 meters. The origin is the upper-left corner. <code>maxGap</code>
+defaults to 0.5 seconds. Positions interpolate linearly between finite
+observations of the same entity within that gap. Missing or nonfinite
+coordinates, duplicate entity/time observations, and longer gaps break
+both positions and trails. There is no extrapolation. Missing
+identifiers and nonfinite timestamps are excluded. At least two distinct
+timestamps enable play.</p>
+<p><code>events</code> is a list of records with numeric
+<code>time</code> and display fields <code>type</code>,
+<code>player</code>, and optionally <code>team</code>,
+<code>subtype</code>, and <code>target</code>. Only events inside the
+observed time interval appear. Each button seeks to its exact event
+time; the latest event at or before the current time is highlighted.
+Equal-time events remain individually clickable; the last record is
+highlighted.</p>
+<p>Playback uses elapsed seconds and stops at the last timestamp. Play
+at the end restarts the clip. Timeline seeking and frame stepping pause
+playback. Player selection remains attached to the identifier; the trail
+control uses seconds. Labels and teams can be hidden independently.
+Controls work with keyboard input and reduced motion. Resizing preserves
+the current view; replacing layer data starts a new paused view. The
+production-bundle example is
+<code>tests/playwright/fixtures/field-tracking.html</code>.</p>
+<div id="field-analysis-overlays" class="section level3">
+<h3>Field analysis overlays</h3>
+<p>Two optional overlays add team shape and player separation. Both are
+off unless requested, and both follow playback, timeline seeking, event
+buttons, player selection and team visibility.</p>
+<div class="sourceCode" id="cb27"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" tabindex="-1"></a><span class="fu">myIO</span>(tracking) <span class="sc">|&gt;</span></span>
+<span id="cb27-2"><a href="#cb27-2" tabindex="-1"></a>  <span class="fu">addIoLayer</span>(<span class="st">&quot;field&quot;</span>, <span class="at">label =</span> <span class="st">&quot;Match&quot;</span>, <span class="at">mapping =</span> <span class="fu">list</span>(</span>
+<span id="cb27-3"><a href="#cb27-3" tabindex="-1"></a>    <span class="at">x_var =</span> <span class="st">&quot;x&quot;</span>, <span class="at">y_var =</span> <span class="st">&quot;y&quot;</span>, <span class="at">time =</span> <span class="st">&quot;time&quot;</span>, <span class="at">entity =</span> <span class="st">&quot;entity_id&quot;</span>,</span>
+<span id="cb27-4"><a href="#cb27-4" tabindex="-1"></a>    <span class="at">team =</span> <span class="st">&quot;team&quot;</span>, <span class="at">label =</span> <span class="st">&quot;label&quot;</span>, <span class="at">kind =</span> <span class="st">&quot;kind&quot;</span></span>
+<span id="cb27-5"><a href="#cb27-5" tabindex="-1"></a>  ), <span class="at">options =</span> <span class="fu">list</span>(<span class="at">events =</span> events,</span>
+<span id="cb27-6"><a href="#cb27-6" tabindex="-1"></a>                    <span class="at">overlays =</span> <span class="fu">list</span>(<span class="at">shape =</span> <span class="cn">TRUE</span>, <span class="at">separation =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb27-7"><a href="#cb27-7" tabindex="-1"></a>                    <span class="at">minPlayers =</span> <span class="dv">2</span>, <span class="at">excludeEntities =</span> <span class="fu">c</span>(<span class="st">&quot;home-11&quot;</span>, <span class="st">&quot;away-25&quot;</span>),</span>
+<span id="cb27-8"><a href="#cb27-8" tabindex="-1"></a>                    <span class="at">metricWindow =</span> <span class="fu">c</span>(<span class="dv">5</span>, <span class="dv">10</span>)))</span></code></pre></div>
+<p>Every metric uses the positions the chart draws: an entity has a
+position at time <code>t</code> only under the interpolation and
+<code>maxGap</code> rules above. Players without one are left out; they
+are never placed at 0 or carried across a gap. The ball
+(<code>kind = &quot;ball&quot;</code>) never counts. Units are the data units
+(meters).</p>
+<ul>
+<li><strong>Team width</strong>: <code>max(y) - min(y)</code> over the
+team’s positioned players at <code>t</code>.</li>
+<li><strong>Team depth</strong>: <code>max(x) - min(x)</code> over the
+same players.</li>
+<li><code>n</code> is the number of players used. When
+<code>n &lt; minPlayers</code> (default 2) width and depth are missing,
+never 0. <code>excludeEntities</code> removes those ids (for example
+goalkeepers) from shape metrics only; they still count for
+separation.</li>
+<li><strong>Separation</strong>: for the selected player, the distance
+to the nearest opponent and the nearest teammate with a position at
+<code>t</code>, with their entity ids. It is missing when the selected
+player has no position, or when no other player does. A nearest opponent
+or teammate is missing on its own when that group has no positioned
+player. Ties go to the entity that appears first in the data.</li>
+<li><strong>Interval summary</strong>: mean, minimum and maximum width
+and depth over the chart’s sampled timestamps in
+<code>metricWindow = c(t0, t1)</code> (inclusive; default the whole
+clip), using only frames where the metric exists, with the count of
+contributing frames. Missing frames are excluded, never filled. <em>Set
+window start</em> and <em>Set window end</em> set either bound to the
+current time.</li>
+<li>Attack direction does not affect any of these metrics: they are
+ranges and distances, unchanged when the pitch is mirrored.</li>
+</ul>
+<p>The shape overlay draws, per visible team, the rectangle spanning its
+x and y range (depth × width) in the team color. The separation overlay
+draws a line from the selected player to the nearest opponent, labeled
+with the distance. Each is hidden when its metric is missing or either
+team is hidden; hiding a team does not change the numbers. A metrics
+panel below the pitch lists the current values and the window
+summary.</p>
+<p>The same values are emitted on every repaint as the chart event
+<code>fieldMetrics</code> with payload
+<code>{layer, time, teams, separation, window}</code>;
+<code>teams</code> entries hold <code>team</code>, <code>n</code>,
+<code>width</code>, <code>depth</code> and the box bounds. Like the
+field <code>select</code> event it is a JavaScript chart event, received
+with <code>chart.on(&quot;fieldMetrics&quot;, handler)</code>, and is not
+forwarded to a Shiny input. In the browser,
+<code>myIO.fieldMetrics(myIO.fieldData(rows, mapping), time, options)</code>
+and <code>myIO.fieldMetricsWindow(data, [t0, t1], options)</code>
+compute them without a chart. No model-based scores (pitch control,
+expected goals) are included.</p>
+</div>
 </div>
 
 

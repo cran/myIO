@@ -10,9 +10,21 @@
 #'   the same color twice to render data and model in a single hue.
 #' @param label unique layer label
 #' @param data data frame backing the layer
-#' @param mapping named aesthetic mapping list
+#' @param mapping named aesthetic mapping list. Field requires x_var, y_var,
+#'   time (numeric seconds), and entity; team, label, and kind are optional.
 #' @param transform transform name applied before serialization
-#' @param options layer options passed through to the widget config
+#' @param options layer options passed through to the widget config. For field,
+#'   pitchLength and pitchWidth default to 105 and 68 meters; maxGap defaults to
+#'   0.5 seconds. events is a list of records, or a data.frame with one row per event,
+#'   with time, type, and player fields.
+#'   Field analysis overlays are off by default: overlays = list(shape = TRUE,
+#'   separation = TRUE) enables the team width x depth box and the selected
+#'   player's nearest-opponent line with a metrics panel. minPlayers (whole
+#'   number >= 2, default 2) is the fewest positioned players for a team width
+#'   or depth; below it the metric is missing, never 0. excludeEntities is a
+#'   vector of entity ids (e.g. goalkeepers) left out of shape metrics only.
+#'   metricWindow = c(t0, t1) sets the interval, in seconds, for the
+#'   mean/min/max summaries; the default is the whole clip.
 #'
 #' @return A modified \code{myIO} htmlwidget object with the new layer appended
 #'   to the configuration.
@@ -63,6 +75,10 @@ addIoLayer <- function(myIO,
     options <- presets
   }
 
+  if (type == "field") {
+    options <- validate_field_options(options)
+  }
+
   check_layer_compatibility(type, existing_layers)
 
   if (type == "waterfall" && transform == "identity") {
@@ -72,7 +88,11 @@ addIoLayer <- function(myIO,
     transform <- "quantile_dots"
   }
 
-  if (is.null(color) && !("group" %in% names(mapping)) && type != "gauge") {
+  # Standalone types whose renderer draws every group inside one layer. Splitting
+  # them into one layer per group breaks the standalone rule and renders nothing.
+  groups_in_renderer <- type %in% c("radar", "parallel")
+
+  if (is.null(color) && (!("group" %in% names(mapping)) || groups_in_renderer) && type != "gauge") {
     color <- if (type %in% c("donut", "treemap", "sankey", "waffle", "funnel", "radar", "parallel")) {
       OKABE_ITO_PALETTE
     } else {
@@ -131,7 +151,21 @@ addIoLayer <- function(myIO,
     stop("addIoLayer(): Transform '", transform, "' is not valid for layer type '", type, "'.", call. = FALSE)
   }
 
-  if (length(grep("group", names(mapping))) == 0) {
+  # A point cloud ships its points packed in options, not as JSON rows.
+  if (type == "pointcloud") {
+    options <- c(options, pointcloud_payload(data, mapping))
+    myIO$x$config$layers <- c(
+      myIO$x$config$layers,
+      list(build_layer(
+        layer_type = type, layer_label = label, layer_data = list(),
+        layer_mapping = mapping, layer_color = color, layer_transform_meta = list(),
+        options = options, transform = transform, layer_id = layer_id, order = 1L
+      ))
+    )
+    return(myIO)
+  }
+
+  if (length(grep("group", names(mapping))) == 0 || groups_in_renderer) {
     transformed <- transform_fn(data, transform_mapping, options)
     transformed_data <- transformed$data
 
@@ -329,10 +363,13 @@ validate_layer_inputs <- function(type, transform, mapping, label, data, existin
     required_map <- transform_contract$required_map
   } else {
     required_map <- switch(type,
+      field = c("x_var", "y_var", "time", "entity"),
       treemap = c("level_1", "level_2"),
       gauge = c("value"),
       histogram = c("value"),
       heatmap = c("x_var", "y_var", "value"),
+      raster = c("x_var", "y_var", "value"),
+      pointcloud = c("x_var", "y_var", "z_var"),
       candlestick = c("x_var", "open", "high", "low", "close"),
       waterfall = c("x_var", "y_var"),
       sankey = c("source", "target", "value"),
@@ -361,6 +398,18 @@ validate_layer_inputs <- function(type, transform, mapping, label, data, existin
          paste(missing_map, collapse = ", "), ".", call. = FALSE)
   }
 
+  if (type == "field") {
+    if ("group" %in% names(mapping)) stop("field uses team, not group, mapping.", call. = FALSE)
+    for (key in intersect(c("x_var", "y_var", "time", "entity", "team", "label", "kind"), names(mapping))) {
+      col <- mapping[[key]]
+      if (!is.character(col) || length(col) != 1L || is.na(col) || !(col %in% names(data)))
+        stop("field mapping must name an existing column: ", key, call. = FALSE)
+    }
+    for (key in c("x_var", "y_var", "time")) {
+      if (!is.numeric(data[[mapping[[key]]]])) stop("field coordinates and time must be numeric.", call. = FALSE)
+    }
+  }
+
   # Fields produced by the transform should be skipped in column-existence checks
   skip_fields <- if (!is.null(transform_contract)) transform_contract$skip_column_check else character(0)
 
@@ -386,6 +435,25 @@ validate_layer_inputs <- function(type, transform, mapping, label, data, existin
 
   if (type == "heatmap" && !is.numeric(data[[mapping[["value"]]]])) {
     stop("addIoLayer(): Mapped field '", mapping[["value"]], "' must be numeric for type '", type, "'.", call. = FALSE)
+  }
+
+  if (type %in% c("raster", "image", "pointcloud")) {
+    keys <- switch(type,
+      raster = c("x_var", "y_var", "value", "shade"),
+      image = c("x_var", "y_var"),
+      pointcloud = c("x_var", "y_var", "z_var", "red", "green", "blue", "class", "sigma")
+    )
+    for (key in intersect(keys, names(mapping))) {
+      col <- mapping[[key]]
+      if (!col %in% colnames(data)) {
+        stop("addIoLayer(): Column '", col, "' not found in data. ",
+             "Available columns: ", paste(colnames(data), collapse = ", "), ".",
+             call. = FALSE)
+      }
+      if (!is.numeric(data[[col]])) {
+        stop("addIoLayer(): Mapped field '", col, "' must be numeric for type '", type, "'.", call. = FALSE)
+      }
+    }
   }
 
   if (type == "calendarHeatmap") {
@@ -541,4 +609,49 @@ inject_transform_mapping <- function(transform, mapping) {
     }
   }
   mapping
+}
+
+# Field overlay options (#169). Returns options with JSON-stable shapes.
+validate_field_options <- function(options, caller = "addIoLayer") {
+  overlays <- options$overlays
+  if (!is.null(overlays)) {
+    keys <- names(overlays)
+    if (!is.list(overlays) || length(overlays) == 0L || is.null(keys) || any(keys == "") ||
+        !all(keys %in% c("shape", "separation")) ||
+        !all(vapply(overlays, function(v) is.logical(v) && length(v) == 1L && !is.na(v), logical(1)))) {
+      stop(caller, "(): field option overlays must be a named list of TRUE/FALSE values for shape and separation.", call. = FALSE)
+    }
+  }
+  min_players <- options$minPlayers
+  if (!is.null(min_players)) {
+    if (!is.numeric(min_players) || length(min_players) != 1L || !is.finite(min_players) ||
+        min_players < 2 || min_players != round(min_players)) {
+      stop(caller, "(): field option minPlayers must be a whole number of at least 2.", call. = FALSE)
+    }
+    options$minPlayers <- as.integer(min_players)
+  }
+  exclude <- options$excludeEntities
+  if (!is.null(exclude)) {
+    if (is.list(exclude)) exclude <- unlist(exclude, use.names = FALSE)
+    if (!(is.character(exclude) || is.numeric(exclude)) || anyNA(exclude)) {
+      stop(caller, "(): field option excludeEntities must be a vector of entity ids.", call. = FALSE)
+    }
+    options$excludeEntities <- as.list(as.character(exclude))
+  }
+  window <- options$metricWindow
+  if (!is.null(window)) {
+    if (!is.numeric(window) || length(window) != 2L || !all(is.finite(window)) || window[1] > window[2]) {
+      stop(caller, "(): field option metricWindow must be c(start, end) in seconds with start <= end.", call. = FALSE)
+    }
+    options$metricWindow <- as.numeric(window)
+  }
+  events <- options$events
+  if (is.data.frame(events)) {
+    # One record per row; NA cells are dropped so optional fields stay absent.
+    options$events <- lapply(seq_len(nrow(events)), function(i) {
+      row <- lapply(events[i, , drop = FALSE], function(v) if (is.factor(v)) as.character(v) else v)
+      row[!vapply(row, function(v) length(v) == 1L && is.na(v), logical(1))]
+    })
+  }
+  options
 }

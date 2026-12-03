@@ -1,6 +1,7 @@
 import { getRendererForLayer } from "../registry.js";
 
 const COMPAT_GROUP = {
+  field: "standalone-field",
   line: "axes-continuous",
   point: "axes-continuous",
   area: "axes-continuous",
@@ -10,6 +11,9 @@ const COMPAT_GROUP = {
   violin: "axes-categorical",
   histogram: "axes-binned",
   heatmap: "axes-matrix",
+  raster: "axes-continuous",
+  image: "axes-continuous",
+  pointcloud: "standalone-pointcloud",
   candlestick: "axes-continuous",
   waterfall: "axes-categorical",
   ridgeline: "axes-binned",
@@ -78,6 +82,23 @@ export function validateAgainstContract(layer, contract) {
   if (!contract) {
     return { errors, warnings };
   }
+  if (layer.type === "field") {
+    if (!Array.isArray(layer.data) || layer.data.some(row => !row || typeof row !== "object")) {
+      return { errors: ["Field data must be an array of observation records."], warnings };
+    }
+    for (const key of Object.keys(contract)) {
+      const column = layer.mapping?.[key];
+      if (column == null && !contract[key].required) continue;
+      if (typeof column !== "string" || !column || (layer.data.length && !layer.data.some(row => Object.hasOwn(row, column)))) {
+        errors.push("Field mapping '" + key + "' must name an existing column.");
+      } else if (contract[key].numeric && layer.data.some(row => row[column] != null && typeof row[column] !== "number")) {
+        errors.push("Field column '" + column + "' must contain numeric values or missing observations.");
+      } else if (key === "entity" && layer.data.some(row => row[column] != null && !["string", "number"].includes(typeof row[column])) ) {
+        errors.push("Field entity identifiers must be strings or numbers.");
+      }
+    }
+    return { errors, warnings };
+  }
   Object.entries(contract).forEach(function(entry) {
     const field = entry[0];
     const rules = entry[1];
@@ -106,7 +127,8 @@ export function validateAgainstContract(layer, contract) {
         errors.push("Layer '" + layer.label + "' field '" + mapped + "' must be positive.");
       }
     }
-    if (rules.sorted) {
+    // A linear-curve line draws its rows in order on purpose (a walk track).
+    if (rules.sorted && !(layer.options && layer.options.curveType === "linear")) {
       for (let i = 1; i < values.length; i += 1) {
         if (+values[i] < +values[i - 1]) {
           warnings.push("Layer '" + layer.label + "' field '" + mapped + "' is not sorted.");
